@@ -1,0 +1,1 @@
+{"family": "deepseek", "vendor": "DeepSeek", "match": "^deepseek", "reasoning": "think-tags", "note": "Destilados R1 emitem raciocínio entre <think> e </think>; o CLI remove esse bloco."}

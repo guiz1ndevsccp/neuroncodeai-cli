@@ -1,0 +1,5 @@
+# Opcional: só necessário para `neuron train lora`. O CLI e os demais scripts usam apenas a biblioteca padrão.
+torch>=2.1
+transformers>=4.40
+peft>=0.10
+accelerate>=0.28
