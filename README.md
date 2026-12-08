@@ -7,12 +7,12 @@
 ██║ ╚████║███████╗╚██████╔╝██║  ██║╚██████╔╝██║ ╚████║   ╚██████╗╚██████╔╝██████╔╝███████╗
 ╚═╝  ╚═══╝╚══════╝ ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝    ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝
 ```
-**v1.0.0 · agente de IA local multimodelo para terminal · criado por [guiz1ndevsccp](https://github.com/guiz1ndevsccp)**
+**v1.0.0 · agente de IA local multimodelo para terminal · Desenvolvido por [@guiz1ndevsccp](https://github.com/guiz1ndevsccp)**
 
 Inferência **local** (Ollama, llama.cpp/llama-server ou outra máquina sua). Sem API keys, sem serviços de IA externos. Em **4 GB de RAM**, use modelos pequenos como Qwen3 0.6B; os modelos gigantes do catálogo exigem hardware dedicado ou host remoto.
 
-## Instalar
-**O pacote ainda não está publicado no npm e o repositório GitHub informado está vazio.** Depois de enviar o projeto e publicar a primeira versão, os comandos globais abaixo passam a funcionar:
+## Instalação
+**Siga abaixo as seguintes instruções para a instalação do NeuronCode na sua máquina:**
 
     npm install -g neuroncodeai-cli                 # @latest
     npm install -g neuroncodeai-cli@1.0.0           # versão exata
@@ -21,9 +21,12 @@ Inferência **local** (Ollama, llama.cpp/llama-server ou outra máquina sua). Se
     neuron models install qwen3:0.6b --yes && neuron models use qwen3:0.6b
     neuroncode                                      # sessão interativa com wordmark personalizado (/help)
 
-Para abrir a interface interativa: `npm start` (ou `npm run start`). `npm run` sem um nome de comando só lista os scripts disponíveis — é o comportamento padrão do npm. `npm run demo` abre a interface com o modelo Ollama real `qwen3:0.6b`; instala Ollama e, se necessário, baixa os pesos de aproximadamente 523 MB.
+Para abrir a interface interativa: `npm start` (ou `npm run start`). `npm run` sem um nome de comando apenas lista os scripts disponíveis.
 
 Documentação: [instalação](docs/INSTALL.md) · [uso e comandos](docs/USAGE.md) · [testes, hardware, treino e GitHub](docs/TESTING_HARDWARE_UPDATES.md) · [4 GB / modelos leves](docs/LITE_4GB.md) · [pasta NeuronCode / Prompt Master / memória](docs/NEURONCODE_FOLDER.md) · [segurança](docs/SECURITY.md) · [problemas](docs/TROUBLESHOOTING.md) · [publicação](docs/PUBLISHING.md) · [CHANGELOG](CHANGELOG.md)
+
+## Interface e idioma
+A interface interativa usa fundo preto, logo azul e um céu estrelado com constelações. Dentro da sessão, use `/language` para ver os idiomas disponíveis ou, por exemplo, `/language en` para mudar o idioma das respostas. Português brasileiro é o padrão; a escolha fica salva para as próximas sessões.
 
 ## Desenvolvimento
     npm install && npm test        # compila + testes unitários (Node)
@@ -37,9 +40,9 @@ Documentação: [instalação](docs/INSTALL.md) · [uso e comandos](docs/USAGE.m
     npm run release -- patch       # sobe a versão (package.json + src/version.ts)
     npm run test:all
 
-## Limites conhecidos (leia antes de confiar)
+## Limites atuais do projeto (leia antes de usar)
 - `npm test` e `npm run test:e2e` usam fixtures determinísticas para testar erros e permissões sem depender de uma rede ou de inferência não determinística. `npm run test:live` valida uma chamada do CLI usando Ollama e Qwen3 0.6B reais.
-- **Fonte "premium"**: um aplicativo de terminal não escolhe a fonte; o logo é arte em blocos Unicode com degradê (24 bits, 256 ou 16 cores, ou ASCII). A aparência real depende do seu terminal e da fonte dele (recomendado: Windows Terminal, iTerm2, GNOME Terminal ou VS Code).
+- **Fonte "premium"**: um aplicativo de terminal não escolhe a fonte; o logo é arte em blocos Unicode azul. A aparência das estrelas e cores depende do suporte do terminal (recomendado: Windows Terminal, iTerm2, GNOME Terminal ou VS Code).
 - `neuroncode` inicia o CLI e tenta iniciar em segundo plano um Ollama que já esteja instalado e no `PATH`. Não instala runtimes, não baixa pesos em silêncio e não treina modelos ao iniciar. Treino LoRA continua sendo um comando explícito.
 - Se não houver modelo padrão configurado, escolhe o menor modelo já instalado que a estimativa considera confortável para a RAM detectada. O primeiro uso ainda exige runtime e pesos instalados pelo usuário.
 - **4 GB**: o CLI foi medido (pico < 200 MB; heap do V8 limitado a 96 MB nos testes); Qwen3 0.6B tem pesos quantizados de cerca de 523 MB, mas inferência pode ficar lenta conforme CPU e RAM livre. Veja docs/LITE_4GB.md.
@@ -52,3 +55,6 @@ Documentação: [instalação](docs/INSTALL.md) · [uso e comandos](docs/USAGE.m
 - Prompt Master: a obediência do modelo a instruções em texto não é garantida; só as regras `proibir/exigir` são impostas por programa. Ele nunca desliga as regras de segurança.
 - "Aprender" = registrar notas em Markdown (`remember`); o modelo não é retreinado automaticamente.
 - A pasta em Documentos foi validada por simulação para Windows/macOS/Linux (registro, XDG, nomes); só o Linux foi executado de fato.
+
+## Licença
+Este projeto é distribuído sob a licença [MIT](LICENSE).

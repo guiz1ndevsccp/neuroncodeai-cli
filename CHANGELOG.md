@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Interface TUI com fundo preto, logo azul ampliado, constelações, estrelas cadentes e pontos em estilo de neurônios/cometas; créditos do desenvolvedor exibidos sob o logo.
+- Novo comando `/language` para escolher o idioma das respostas do agente; português brasileiro é o padrão, com suporte a inglês, espanhol, francês, alemão, italiano, japonês e chinês simplificado.
+- Licença MIT documentada no arquivo `LICENSE`.
+
 ## 1.0.0
 **Correções de validação e interface**
 - `npm start` / `npm run start` abre a interface TUI; `npm run demo` e `npm run test:live` usam inferência Ollama real com Qwen3 0.6B e baixam o modelo se necessário.
