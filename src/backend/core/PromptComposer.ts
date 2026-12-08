@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { platform } from "node:os";
 import { join } from "node:path";
 import { basename } from "node:path";
-import type { NeuronConfig } from "./config.js";
+import { LANGUAGES, type NeuronConfig } from "./config.js";
 import type { AgentDef } from "../agents/definitions.js";
 import { TOOL_HELP } from "./ToolExecutor.js";
 
@@ -44,6 +44,7 @@ export function composeSystem(agent: AgentDef, cfg: NeuronConfig, root: string, 
     "MEMÓRIA: use recall antes de repetir trabalho e remember para salvar, de forma curta, o que aprender de durável (decisões, convenções, erros e soluções). Tudo fica salvo em arquivos Markdown do usuário.",
     projectInstructions(root),
     `PROJETO: workspace "${basename(root)}", sistema ${platform()}.`,
+    `IDIOMA DE RESPOSTA: ${LANGUAGES[cfg.language].instruction}`,
     protocolText(agent.tools),
   ];
   return parts.filter(Boolean).join("\n\n");

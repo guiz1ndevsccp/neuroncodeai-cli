@@ -12,7 +12,7 @@ import { loadCatalog, selectStartupModel, isQwen1M, maxContext } from "../../src
 const GiB = 1024 ** 3;
 const status: StatusInfo = { agent: "build", model: "qwen2.5-14b-instruct-1m", ctxEffective: 16384, ctxMax: 1_010_000, ctxUsed: 800, workspace: "/home/ana/NeuronCode/Projetos/P1", tokensToday: 1234, remote: false };
 const view = (over: Partial<View> = {}): View => ({ blocks: [], input: "", cursor: 0, menu: [], menuSel: 0, menuTitle: "Comandos", busy: null, askLabel: null, scroll: 0, status, theme: "neon", version: "v1.0.0", hint: null, tip: "Digite / para ver a prévia", now: 0, home: "/home/ana", ...over });
-const BASE_BG = "\x1b[48;2;10;10;10m";
+const BASE_BG = "\x1b[48;2;0;0;0m";
 
 test("TUI: largura de células, quebra por palavras e quebra rígida com mapa do cursor", () => {
   assert.equal(cellWidth("a"), 1); assert.equal(cellWidth("ç"), 1); assert.equal(cellWidth("漢"), 2); assert.equal(cellWidth("\u0301"), 0);
@@ -94,9 +94,20 @@ for (const [cols, rows] of [[120, 40], [100, 30], [80, 24], [60, 18], [40, 12]] 
 test("TUI: tela inicial (logo, caixa, modelo Qwen 1M e dica) e prévia dos comandos ao digitar /", () => {
   const home = renderFrame(view(), 110, 34, 3).lines.map(stripAnsi).join("\n");
   assert.match(home, /█/); assert.match(home, /Pergunte qualquer coisa/); assert.match(home, /Build · qwen2\.5-14b-instruct-1m · ctx 16K\/1M/); assert.match(home, /Dica/); assert.match(home, /~\/NeuronCode\/Projetos\/P1/); assert.match(home, /v1\.0\.0/);
+  assert.ok(!home.includes("Neuron Code"), "sem o título de texto duplicado");
+  assert.match(home, /Desenvolvido por @guiz1ndevsccp/);
+  const coloredHome = renderFrame(view(), 110, 34, 3).lines.join("\n");
+  assert.ok(coloredHome.includes("\x1b[38;2;67;143;255m"), "título azul");
+  assert.ok(coloredHome.includes("\x1b[38;2;255;215;90m"), "estrelas cadentes amarelas");
+  assert.ok(coloredHome.includes("\x1b[38;2;180;110;255m"), "pontos roxos de neurônios");
+  assert.ok(coloredHome.includes("\x1b[38;2;85;96;120m"), "linhas sutis das constelações");
+  assert.ok(coloredHome.includes("\x1b[38;2;142;148;162m"), "rastros cinza dos cometas");
+  assert.match(home, /╱|╲/);
+  assert.deepEqual(paletteFor("neon").base, [0, 0, 0]);
   assert.ok(!home.includes("[contexto:") && !home.includes("[tokens:") && !home.includes("conversa salva"), "sem as linhas de ruído do layout antigo");
   const slash = renderFrame(view({ input: "/", cursor: 1, menu: slashMenu("") }), 110, 34, 3).lines.map(stripAnsi).join("\n");
   assert.match(slash, /Comandos/); assert.match(slash, /\/help\s+mostra esta ajuda/); assert.match(slash, /\/model \[modelo\]/); assert.match(slash, /enter seleciona/);
+  assert.equal(slashMenu("language")[0]?.label, "/language [pt-BR|en|es|fr|de|it|ja|zh-CN]");
   const a = renderFrame(view(), 110, 34, 3).lines.map((l) => stripAnsi(l).indexOf("▌")).findIndex((x) => x >= 0), b = renderFrame(view({ input: "/", cursor: 1, menu: slashMenu("") }), 110, 34, 3).lines.map((l) => stripAnsi(l).indexOf("▌")).findIndex((x) => x >= 0);
   assert.equal(a, b, "a caixa não pula de lugar quando o menu abre");
 });

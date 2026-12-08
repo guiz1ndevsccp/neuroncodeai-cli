@@ -30,12 +30,13 @@ O catálogo (`models/registry/models.json`) é de **referência**; a fonte da ve
 Em modo `-p` não há terminal para aprovar: com o padrão `suggest` nada é escrito. Use `--approval auto-edit` (arquivos) ou `full-auto` (arquivos e comandos). Operações destrutivas continuam negadas sem terminal.
 
 ## Dentro da sessão
-Digite `/help`. Resumo: `/model` `/agent` `/plan` (somente leitura) `/build` `/fullpower` `/approval` `/compact [foco]` `/context` `/status` `/cost` `/undo` `/diff` `/clear` `/resume` `/sessions` `/export` `/memory` `/remember` `/pm` `/mcp` `/tools` `/theme` `/init` `/attach` `/about` `/exit`.
+Digite `/help`. Resumo: `/model` `/agent` `/plan` (somente leitura) `/build` `/fullpower` `/approval` `/compact [foco]` `/context` `/status` `/cost` `/undo` `/diff` `/clear` `/resume` `/sessions` `/export` `/memory` `/remember` `/pm` `/mcp` `/tools` `/theme` `/language` `/init` `/attach` `/about` `/exit`.
 - `@arquivo` anexa (Tab completa nomes) · `!comando` roda um comando permitido direto · `#nota` salva na memória · linha terminada em `\` continua na seguinte · `Ctrl+C` cancela a geração.
 - **Agentes**: `build` (implementa), `plan` (só lê e propõe plano), `coding`, `debug`, `file`, `research`; `auto` escolhe pelo texto.
 - **Aprovação** (`/approval`): `suggest` pergunta tudo; `auto-edit` cria/edita arquivos sozinho; `full-auto` também comandos. Sobrescrever/excluir/`git checkout --` sempre perguntam.
 - **/undo** desfaz as alterações de arquivo do último turno (restaura o antigo, apaga o que era novo); **/diff** lista o que mudou na sessão (+/− linhas aproximadas).
 - **Tema**: `/theme neon|aurora|sunset|mono` (ou `neuron config set theme sunset`). `NO_COLOR=1` desliga cores; `NEURON_ASCII=1` usa só ASCII.
+- **Idioma das respostas do agente**: português brasileiro é o padrão. Use `/language` para listar opções ou `/language en`, `/language es`, `/language fr`, `/language de`, `/language it`, `/language ja` ou `/language zh-CN` para trocar; a preferência fica salva. Também aceita `neuron config set language en`.
 Ferramentas do agente: `list_dir read_file search retrieve write_file edit_file delete_file run_command remember recall tool_list tool_run mcp_list mcp_call`. O modelo as chama com blocos `<tool name="..">{json}</tool>` (protocolo em texto; modelos pequenos podem errar o formato — o engine devolve o erro a eles). Esses blocos não aparecem na tela: você vê `⏺ nome resumo` e `✓`.
 
 ## Full Power

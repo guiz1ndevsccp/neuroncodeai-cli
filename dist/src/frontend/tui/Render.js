@@ -1,3 +1,5 @@
+/** Renderização pura da TUI: recebe o estado (View) e o tamanho do terminal e devolve as linhas já pintadas (fundo preto) + posição do cursor. */
+import { BRAND_BLUE, CODE_ROWS, NEURON_ROWS } from "../terminal/Branding.js";
 import { hardWrap, textWidth, truncate, wrapText } from "./Ansi.js";
 import { renderMarkdown } from "./Markdown.js";
 import { Paint, paletteFor } from "./Style.js";
@@ -14,6 +16,59 @@ export function fmtCtx(n) {
 }
 export const fmtTokens = (n) => (n >= 10_000 ? `${(n / 1000).toFixed(1)}K` : String(n));
 const homeRel = (p, home) => (home && p.startsWith(home) ? "~" + p.slice(home.length) : p);
+const STAR_WHITE = [225, 232, 255];
+const STAR_YELLOW = [255, 215, 90];
+const STAR_PURPLE = [180, 110, 255];
+const CONSTELLATION_LINE = [85, 96, 120];
+const COMET_GRAY = [142, 148, 162];
+const CONSTELLATIONS = [
+    [[0.08, 0], [0.15, 2], [0.23, 1], [0.31, 4], [0.39, 3]],
+    [[0.63, 1], [0.71, 3], [0.79, 2], [0.87, 4], [0.94, 1]],
+];
+function starRow(row, cols, paint) {
+    const cells = Array.from({ length: cols }, () => " ");
+    for (const constellation of CONSTELLATIONS) {
+        const points = constellation.map(([x, y]) => [Math.round(x * (cols - 1)), y]);
+        for (let i = 1; i < points.length; i++) {
+            const [x0, y0] = points[i - 1], [x1, y1] = points[i];
+            if (row < Math.min(y0, y1) || row > Math.max(y0, y1))
+                continue;
+            const progress = y0 === y1 ? 0 : (row - y0) / (y1 - y0);
+            const x = Math.round(x0 + progress * (x1 - x0));
+            const line = y0 === y1 ? "─" : (x1 - x0) * (y1 - y0) > 0 ? "╲" : "╱";
+            if (x > 0 && x < cols - 1)
+                cells[x] = paint.c(CONSTELLATION_LINE, line);
+        }
+        for (const [x, y] of points) {
+            if (y === row && x > 0 && x < cols - 1)
+                cells[x] = paint.c(STAR_WHITE, "✦");
+        }
+    }
+    for (let x = 2; x < cols - 2; x++) {
+        const seed = (Math.imul(x + 1, 374761393) ^ Math.imul(row + 1, 668265263)) >>> 0;
+        if (seed % 131 === 0)
+            cells[x] = paint.c(STAR_WHITE, "·");
+    }
+    if (row % 7 === 2 && cols > 8) {
+        const x = Math.max(2, Math.min(cols - 5, Math.floor(cols / 2) - 1));
+        cells[x] = paint.c(COMET_GRAY, "·");
+        cells[x + 1] = paint.c(COMET_GRAY, "·");
+        cells[x + 2] = paint.c(COMET_GRAY, "•");
+    }
+    if (row % 9 === 3 && cols > 8) {
+        const x = 2 + ((row * 17) % (cols - 6));
+        cells[x] = paint.c(STAR_YELLOW, "·");
+        cells[x + 1] = paint.c(STAR_YELLOW, "─");
+        cells[x + 2] = paint.c(STAR_YELLOW, "✦");
+    }
+    if (row % 11 === 5 && cols > 8) {
+        const x = 2 + ((row * 13) % (cols - 6));
+        cells[x] = paint.c(STAR_PURPLE, "•");
+        cells[x + 1] = paint.c(STAR_PURPLE, "─");
+        cells[x + 2] = paint.c(STAR_PURPLE, "•");
+    }
+    return paint.row(cells.join(""), cols);
+}
 /** Wordmark em pixels (half-blocks ▀▄█): 3 linhas, sem caracteres de moldura — nítido em qualquer fonte. */
 const PX = {
     N: ["#...#", "##..#", "#.#.#", "#.#.#", "#..##", "#...#"],
@@ -41,6 +96,7 @@ export function pixelWord(w) {
 }
 export const LOGO_ROWS = (() => { const a = pixelWord("NEURON"), b = pixelWord("CODE"); return a.map((r, i) => `${r}   ${b[i]}`); })();
 export const LOGO_WIDTH = Math.max(...LOGO_ROWS.map((r) => [...r].length));
+const LARGE_LOGO_ROWS = NEURON_ROWS.map((r, i) => `${r}   ${CODE_ROWS[i]}`);
 function userBlock(text, inner, paint) {
     const out = [""];
     const w = inner - 3;
@@ -124,10 +180,12 @@ export function renderFrame(v, cols, rows, level) {
     const boxHeight = box.length;
     const cursorInBox = { row: 1 + (cpos.row - first), col: boxLeft + 1 + 2 + cpos.col };
     // ---- tela inicial: posição fixa (não "pula" quando o menu abre) ----
-    const wide = cols >= LOGO_WIDTH + 6 && rows >= 20;
-    const logoH = wide ? LOGO_ROWS.length : 1;
-    const homeTop = Math.max(1, Math.floor((rows - (logoH + 2 + boxHeight + 1)) / 2) - 1);
-    const homeBelow = rows - (homeTop + logoH + 2 + boxHeight) - 2; // linhas livres sob a caixa (rodapé de 1 linha + folga)
+    const homeLogoRows = cols >= 96 && rows >= 24 ? LARGE_LOGO_ROWS : LOGO_ROWS;
+    const homeLogoWidth = Math.max(...homeLogoRows.map(textWidth));
+    const wide = cols >= homeLogoWidth + 6 && rows >= 20;
+    const logoH = wide ? homeLogoRows.length : 1;
+    const homeTop = Math.max(1, Math.floor((rows - (logoH + 3 + boxHeight + 1)) / 2) - 1);
+    const homeBelow = rows - (homeTop + logoH + 3 + boxHeight) - 2; // linhas livres sob a caixa (rodapé de 1 linha + folga)
     // ---- menu (prévia de comandos / arquivos) ----
     const menuRows = [];
     if (v.menu.length) {
@@ -155,15 +213,18 @@ export function renderFrame(v, cols, rows, level) {
     // ---- tela inicial ----
     if (home) {
         const logo = wide
-            ? LOGO_ROWS.map((r) => { const pad = Math.floor((cols - LOGO_WIDTH) / 2); return " ".repeat(pad) + paint.gradient(r, 0, LOGO_WIDTH); })
-            : (() => { const s = "◆ N E U R O N   C O D E"; return [" ".repeat(Math.max(0, Math.floor((cols - s.length) / 2))) + paint.bold(paint.gradient(s))]; })();
+            ? homeLogoRows.map((r) => { const pad = Math.floor((cols - homeLogoWidth) / 2); return " ".repeat(pad) + paint.bold(paint.c(BRAND_BLUE, r)); })
+            : (() => { const s = "◆ N E U R O N   C O D E"; return [" ".repeat(Math.max(0, Math.floor((cols - s.length) / 2))) + paint.bold(paint.c(BRAND_BLUE, s))]; })();
         const hintTxt = truncate("@ arquivos  ! comando  # memória  / comandos", boxW);
         const hintsRow = " ".repeat(boxLeft) + " ".repeat(Math.max(0, boxW - textWidth(hintTxt))) + paint.faint(hintTxt);
         const belowBox = menuRows.length ? menuRows : [hintsRow];
         for (let i = 0; i < homeTop; i++)
-            lines.push(blank);
+            lines.push(starRow(i, cols, paint));
         lines.push(...logo.map((l) => paint.row(l, cols)));
-        lines.push(blank, blank);
+        lines.push(starRow(lines.length, cols, paint));
+        const credit = "Desenvolvido por @guiz1ndevsccp";
+        lines.push(paint.row(" ".repeat(Math.max(0, Math.floor((cols - textWidth(credit)) / 2))) + paint.faint(credit), cols));
+        lines.push(starRow(lines.length, cols, paint));
         const boxTop = lines.length;
         for (const b of box)
             lines.push(paint.row(b, cols));
@@ -171,15 +232,17 @@ export function renderFrame(v, cols, rows, level) {
             lines.push(paint.row(m, cols));
         if (!v.menu.length) {
             const tipRow = rows - 3;
-            while (lines.length < tipRow)
-                lines.push(blank);
+            while (lines.length < tipRow) {
+                lines.push(starRow(lines.length, cols, paint));
+            }
             if (lines.length === tipRow) {
                 const tip = v.hint ? `${paint.warn("▲")} ${paint.warn(truncate(v.hint, cols - 10))}` : `${paint.warn("●")} ${paint.warn("Dica")} ${paint.muted(truncate(v.tip, cols - 14))}`;
                 lines.push(paint.row(" ".repeat(boxLeft) + tip, cols));
             }
         }
-        while (lines.length < rows - 1)
-            lines.push(blank);
+        while (lines.length < rows - 1) {
+            lines.push(starRow(lines.length, cols, paint));
+        }
         const left = paint.muted(truncate(homeRel(st.workspace, v.home), cols - 14));
         const right = paint.faint(v.version);
         lines.push(paint.row(" " + left + " ".repeat(Math.max(1, cols - 2 - textWidth(left) - textWidth(right))) + right, cols));

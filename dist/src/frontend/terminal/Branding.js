@@ -1,6 +1,7 @@
 /** Identidade visual do Neuron Code: wordmark em degradê, tema, créditos e linha de status (estilo OpenCode). */
 export const CREATOR = "guiz1ndevsccp";
 export const PRODUCT = "Neuron Code";
+export const BRAND_BLUE = [67, 143, 255];
 export function detectColor(env, isTTY, platform = process.platform) {
     const f = env["FORCE_COLOR"];
     if (f !== undefined && f !== "") {
@@ -100,7 +101,6 @@ export const CODE_ROWS = word("CODE");
 export const toAscii = (s) => s.replace(/█/g, "#").replace(/[╗╔╝╚]/g, "+").replace(/║/g, "|").replace(/═/g, "=").replace(/[┃│]/g, "|").replace(/❯/g, ">").replace(/[·•]/g, "-").replace(/→/g, "->").replace(/◆/g, "*");
 /** ≥ 92 colunas: uma linha de 6 rows; 58–91: NEURON sobre CODE; < 58: wordmark compacto. */
 export function renderLogo(o) {
-    const th = THEMES[o.theme] ?? THEMES["neon"];
     let rows;
     if (o.columns >= 92)
         rows = NEURON_ROWS.map((r, i) => `${r}   ${CODE_ROWS[i]}`);
@@ -108,7 +108,7 @@ export function renderLogo(o) {
         rows = [...NEURON_ROWS, ...CODE_ROWS];
     else
         rows = ["◆ N E U R O N   C O D E"];
-    const painted = gradientLines(rows, th.stops, o.level);
+    const painted = gradientLines(rows, [BRAND_BLUE], o.level);
     return o.ascii ? painted.map(toAscii) : painted;
 }
 const dim = (level, s) => (level === 0 ? s : `\x1b[2m${s}\x1b[22m`);
@@ -118,7 +118,8 @@ export function renderBanner(info, o) {
     const a = (s) => (o.level === 0 ? s : `${fg(o.level, th.accent)}${s}${RESET}`);
     const grad = (s) => gradientLines([s], th.stops, o.level)[0];
     const lines = ["", ...renderLogo(o), ""];
-    lines.push(`  ${grad(`v${info.version}`)} ${dim(o.level, "·")} ${bold(o.level, "agente de IA local multimodelo")} ${dim(o.level, "·")} ${dim(o.level, "criado por")} ${grad(CREATOR)}`);
+    lines.push(`  ${dim(o.level, "Desenvolvido por")} ${grad(`@${CREATOR}`)}`);
+    lines.push(`  ${grad(`v${info.version}`)} ${dim(o.level, "·")} ${bold(o.level, "agente de IA local multimodelo")}`);
     lines.push(dim(o.level, `  ${info.remote ? "inferência remota" : "100% local"} · perfil ${info.profile} · aprovação ${info.approval} · tema ${info.theme}`));
     lines.push("");
     lines.push(dim(o.level, `  /help comandos  ·  @arquivo anexa  ·  !comando executa  ·  #nota memoriza  ·  ctrl+c cancela`));

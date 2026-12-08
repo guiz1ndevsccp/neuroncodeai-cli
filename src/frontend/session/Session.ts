@@ -1,7 +1,7 @@
 import { freemem } from "node:os";
 import { dirname, isAbsolute, join, resolve as resolvePath } from "node:path";
 import { existsSync, statSync } from "node:fs";
-import { loadConfig, saveConfig, type NeuronConfig } from "../../backend/core/config.js";
+import { loadConfig, saveConfig, type Language, type NeuronConfig } from "../../backend/core/config.js";
 import { createAdapter } from "../../backend/inference/AdapterFactory.js";
 import type { ModelAdapter } from "../../backend/inference/ModelAdapter.js";
 import { ModelRegistry } from "../../backend/inference/runtime-manager/ModelRegistry.js";
@@ -335,6 +335,11 @@ export class Session {
   }
 
   setApproval(m: ApprovalMode): void { this.approval = m; }
+  setLanguage(language: Language): void {
+    saveConfig({ ...loadConfig(), language });
+    this.cfg.language = language;
+    this.engine.setAgent(this.engine.agentDef);
+  }
   setAgent(id: string): void { if (id !== "auto" && !AGENTS[id]) throw new Error(`agente desconhecido: ${id}`); this.agentMode = id; this.fullPower = false; }
   tokensToday(): { used: number; limit: number; remaining: number | null; resetAt: Date; byModel: { model: string; total: number }[] } {
     const c = this.ledger.check(this.cfg.dailyTokenLimit);

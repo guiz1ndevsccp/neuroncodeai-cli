@@ -1,6 +1,7 @@
-/** Identidade visual do Neuron Code: wordmark em degradê, tema, créditos e linha de status (estilo OpenCode). */
+/** Identidade visual do Neuron Code: wordmark azul, tema, créditos e linha de status (estilo OpenCode). */
 export const CREATOR = "guiz1ndevsccp";
 export const PRODUCT = "Neuron Code";
+export const BRAND_BLUE: RGB = [67, 143, 255];
 
 export type ColorLevel = 0 | 1 | 2 | 3; // nenhuma, 16 cores, 256 cores, truecolor
 export type RGB = readonly [number, number, number];
@@ -92,12 +93,11 @@ export interface LogoOpts { columns: number; theme: string; level: ColorLevel; a
 
 /** ≥ 92 colunas: uma linha de 6 rows; 58–91: NEURON sobre CODE; < 58: wordmark compacto. */
 export function renderLogo(o: LogoOpts): string[] {
-  const th = THEMES[o.theme] ?? THEMES["neon"]!;
   let rows: string[];
   if (o.columns >= 92) rows = NEURON_ROWS.map((r, i) => `${r}   ${CODE_ROWS[i]}`);
   else if (o.columns >= 58) rows = [...NEURON_ROWS, ...CODE_ROWS];
   else rows = ["◆ N E U R O N   C O D E"];
-  const painted = gradientLines(rows, th.stops, o.level);
+  const painted = gradientLines(rows, [BRAND_BLUE], o.level);
   return o.ascii ? painted.map(toAscii) : painted;
 }
 
@@ -111,7 +111,8 @@ export function renderBanner(info: BannerInfo, o: LogoOpts): string {
   const a = (s: string): string => (o.level === 0 ? s : `${fg(o.level, th.accent)}${s}${RESET}`);
   const grad = (s: string): string => gradientLines([s], th.stops, o.level)[0]!;
   const lines: string[] = ["", ...renderLogo(o), ""];
-  lines.push(`  ${grad(`v${info.version}`)} ${dim(o.level, "·")} ${bold(o.level, "agente de IA local multimodelo")} ${dim(o.level, "·")} ${dim(o.level, "criado por")} ${grad(CREATOR)}`);
+  lines.push(`  ${dim(o.level, "Desenvolvido por")} ${grad(`@${CREATOR}`)}`);
+  lines.push(`  ${grad(`v${info.version}`)} ${dim(o.level, "·")} ${bold(o.level, "agente de IA local multimodelo")}`);
   lines.push(dim(o.level, `  ${info.remote ? "inferência remota" : "100% local"} · perfil ${info.profile} · aprovação ${info.approval} · tema ${info.theme}`));
   lines.push("");
   lines.push(dim(o.level, `  /help comandos  ·  @arquivo anexa  ·  !comando executa  ·  #nota memoriza  ·  ctrl+c cancela`));

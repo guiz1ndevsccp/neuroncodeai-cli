@@ -363,6 +363,11 @@ export class Session {
         return r ? `${r}\n\n${text}` : text;
     }
     setApproval(m) { this.approval = m; }
+    setLanguage(language) {
+        saveConfig({ ...loadConfig(), language });
+        this.cfg.language = language;
+        this.engine.setAgent(this.engine.agentDef);
+    }
     setAgent(id) { if (id !== "auto" && !AGENTS[id])
         throw new Error(`agente desconhecido: ${id}`); this.agentMode = id; this.fullPower = false; }
     tokensToday() {

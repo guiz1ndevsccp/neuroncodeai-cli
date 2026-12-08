@@ -8,7 +8,7 @@ export interface Palette { base: RGB; panel: RGB; panel2: RGB; text: RGB; muted:
 export function paletteFor(themeName: string): Palette {
   const th = THEMES[themeName] ?? THEMES["neon"]!;
   return {
-    base: [10, 10, 10], panel: [22, 22, 24], panel2: [38, 38, 44],
+    base: [0, 0, 0], panel: [22, 22, 24], panel2: [38, 38, 44],
     text: [232, 232, 232], muted: [140, 140, 148], faint: [84, 84, 92],
     ok: [95, 215, 135], warn: [255, 184, 76], err: [255, 95, 95], code: [255, 203, 122],
     accent: th.accent, stops: th.stops,

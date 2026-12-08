@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { loadConfig, saveConfig } from "../../backend/core/config.js";
+import { LANGUAGES, loadConfig, resolveLanguage, saveConfig } from "../../backend/core/config.js";
 import { AGENTS } from "../../backend/agents/definitions.js";
 import { estimateTokens, formatReset } from "../../backend/memory/tokens/TokenLedger.js";
 import { listOllamaModels } from "../../backend/inference/ollama/OllamaAdapter.js";
@@ -105,6 +105,19 @@ export const COMMANDS = [
             s.cfg.theme = a;
             io.setTheme(a);
             io.print(`Tema: ${a}`);
+        } },
+    { name: "language", aliases: ["lang"], args: "[pt-BR|en|es|fr|de|it|ja|zh-CN]", desc: "idioma das respostas do agente", run: async (s, a, io) => {
+            if (!a) {
+                io.print(`Idioma atual: ${s.cfg.language}\n${Object.entries(LANGUAGES).map(([id, language]) => `${id === s.cfg.language ? "*" : " "} ${id}  ${language.label}`).join("\n")}\nTroque com: /language <idioma>`);
+                return;
+            }
+            const language = resolveLanguage(a);
+            if (!language) {
+                io.print(`idioma inválido: ${a} (use ${Object.keys(LANGUAGES).join(", ")})`);
+                return;
+            }
+            s.setLanguage(language);
+            io.print(`Idioma das respostas: ${language} (${LANGUAGES[language].label}).`);
         } },
     { name: "init", desc: "cria NEURON.md (instruções do projeto) no workspace", run: async (s, _a, io) => {
             const p = join(s.root, "NEURON.md");

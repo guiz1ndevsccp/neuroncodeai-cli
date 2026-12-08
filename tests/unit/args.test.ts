@@ -15,3 +15,10 @@ test("setConfigValue valida temperature", () => {
   assert.equal(setConfigValue(DEFAULTS, "temperature", "0.2").temperature, 0.2);
   assert.throws(() => setConfigValue(DEFAULTS, "nope", "x"));
 });
+
+test("idioma: padrão brasileiro, aceita idiomas suportados sem diferenciar maiúsculas", () => {
+  assert.equal(DEFAULTS.language, "pt-BR");
+  assert.equal(setConfigValue(DEFAULTS, "language", "EN").language, "en");
+  assert.equal(setConfigValue(DEFAULTS, "language", "zh-CN").language, "zh-CN");
+  assert.throws(() => setConfigValue(DEFAULTS, "language", "xx"));
+});

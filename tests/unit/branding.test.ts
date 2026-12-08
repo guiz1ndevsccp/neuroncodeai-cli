@@ -44,7 +44,7 @@ test("degradê: extremos nas cores do tema e níveis de cor geram sequências v�
 
 test("banner: versão 1.0.0, criador guiz1ndevsccp, perfil, aprovação e dicas; ASCII puro quando pedido", () => {
   const b = stripAnsi(renderBanner(info, { columns: 100, theme: "neon", level: 3 }));
-  assert.ok(b.includes("v1.0.0") && b.includes("guiz1ndevsccp") && b.includes("perfil lite") && b.includes("aprovação suggest") && b.includes("/help"));
+  assert.ok(b.includes("v1.0.0") && b.includes("Desenvolvido por @guiz1ndevsccp") && b.includes("perfil lite") && b.includes("aprovação suggest") && b.includes("/help"));
   assert.equal(CREATOR, "guiz1ndevsccp");
   const a = renderBanner(info, { columns: 100, theme: "neon", level: 0, ascii: true });
   assert.ok(!/[█╗╔╝╚║═┃❯·]/.test(a), "modo ASCII não pode ter caracteres Unicode de desenho");

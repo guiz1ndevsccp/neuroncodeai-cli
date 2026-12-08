@@ -51,6 +51,12 @@ test("PromptComposer: regras fundamentais vêm primeiro e instruções do usuár
   assert.ok(!composeSystem(AGENTS["research"]!, DEFAULTS, "/x").includes("write_file"));
 });
 
+test("PromptComposer: respeita o idioma de resposta configurado", () => {
+  const english = composeSystem(AGENTS["coding"]!, { ...DEFAULTS, language: "en" }, "/x");
+  assert.match(english, /Always respond in English/);
+  assert.match(composeSystem(AGENTS["coding"]!, DEFAULTS, "/x"), /Responda sempre em português brasileiro/);
+});
+
 test("AgentEngine: loop real com ferramenta, resposta final e uso reportado", async () => {
   const root = tmp();
   const { engine, executor } = mk(root, [

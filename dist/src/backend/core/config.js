@@ -1,6 +1,19 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { configDir } from "../storage/Paths.js";
+export const LANGUAGES = {
+    "pt-BR": { label: "Português brasileiro", instruction: "Responda sempre em português brasileiro, a menos que o usuário peça explicitamente outro idioma." },
+    en: { label: "English", instruction: "Always respond in English unless the user explicitly asks for another language." },
+    es: { label: "Español", instruction: "Responde siempre en español, a menos que el usuario pida explícitamente otro idioma." },
+    fr: { label: "Français", instruction: "Répondez toujours en français, sauf si l’utilisateur demande explicitement une autre langue." },
+    de: { label: "Deutsch", instruction: "Antworte immer auf Deutsch, sofern der Benutzer nicht ausdrücklich eine andere Sprache wünscht." },
+    it: { label: "Italiano", instruction: "Rispondi sempre in italiano, a meno che l'utente non chieda esplicitamente un'altra lingua." },
+    ja: { label: "日本語", instruction: "ユーザーが別の言語を明示的に指定しない限り、常に日本語で回答してください。" },
+    "zh-CN": { label: "简体中文", instruction: "除非用户明确要求使用其他语言，否则请始终使用简体中文回答。" },
+};
+export function resolveLanguage(value) {
+    return Object.keys(LANGUAGES).find((language) => language.toLowerCase() === value.toLowerCase());
+}
 export const DEFAULTS = {
     defaultModel: null,
     ollamaHost: "http://127.0.0.1:11434",
@@ -17,6 +30,7 @@ export const DEFAULTS = {
     activeProject: null,
     personality: "tecnico",
     tone: "direto",
+    language: "pt-BR",
     systemPrompt: "You are Neuron Code, a local coding agent. Be precise and honest about what you did and did not verify.",
 };
 export const PERSONALITIES = ["profissional", "tecnico", "criativo", "analitico", "objetivo", "didatico", "academico"];
@@ -29,7 +43,14 @@ export function loadConfig() {
         return { ...DEFAULTS };
     try {
         const raw = JSON.parse(readFileSync(p, "utf8"));
-        return { ...DEFAULTS, ...raw };
+        const cfg = { ...DEFAULTS, ...raw };
+        if (raw.language !== undefined) {
+            const language = typeof raw.language === "string" ? resolveLanguage(raw.language) : undefined;
+            if (!language)
+                throw new Error(`idioma inválido: ${String(raw.language)} (use ${Object.keys(LANGUAGES).join(", ")})`);
+            cfg.language = language;
+        }
+        return cfg;
     }
     catch (e) {
         throw new Error(`config inválida em ${p}: ${e.message}`);
@@ -107,6 +128,12 @@ export function setConfigValue(cfg, key, value) {
             if (!TONES.includes(value))
                 throw new Error(`tone deve ser: ${TONES.join(", ")}`);
             return { ...cfg, tone: value };
+        }
+        case "language": {
+            const language = resolveLanguage(value);
+            if (!language)
+                throw new Error(`language deve ser: ${Object.keys(LANGUAGES).join(", ")}`);
+            return { ...cfg, language };
         }
         case "systemPrompt":
             return { ...cfg, systemPrompt: value };
