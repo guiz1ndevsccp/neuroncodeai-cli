@@ -1,4 +1,4 @@
-/** Identidade visual do Neuron Code: wordmark em degradê, tema, créditos e linha de status (estilo OpenCode). */
+/** Identidade visual do Neuron Code: wordmark azul, tema, créditos e linha de status (estilo OpenCode). */
 export const CREATOR = "guiz1ndevsccp";
 export const PRODUCT = "Neuron Code";
 export const BRAND_BLUE = [67, 143, 255];
