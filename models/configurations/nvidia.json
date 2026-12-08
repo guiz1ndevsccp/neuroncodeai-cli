@@ -1,0 +1,1 @@
+{ "family": "nvidia", "vendor": "NVIDIA", "match": "^(nemotron|llama-3\\.1-nemotron)", "reasoning": "none", "note": "Família Nemotron." }

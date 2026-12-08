@@ -1,0 +1,23 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      matrix: { os: [ubuntu-latest, macos-latest, windows-latest] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm install
+      - run: npm test
+      - run: python -m unittest discover -s tests/python
+      - if: runner.os == 'Linux'
+        name: dist/src versionado está atualizado (instalação direta do GitHub depende disso)
+        run: npm run compile && git diff --exit-code dist/src
+      - if: runner.os != 'Windows'
+        run: npm run test:e2e
+      - if: runner.os == 'Linux'
+        run: npm run test:npm

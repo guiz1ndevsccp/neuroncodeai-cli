@@ -1,0 +1,1 @@
+{ "family": "openai", "vendor": "OpenAI (pesos abertos)", "match": "^gpt-oss", "reasoning": "runtime-field", "note": "Só gpt-oss tem pesos abertos. Modelos comerciais hospedados (GPT-4/5) NÃO são suportados. No Ollama o raciocínio vem em campo separado, que o CLI ignora." }

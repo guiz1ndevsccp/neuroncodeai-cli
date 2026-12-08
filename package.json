@@ -1,0 +1,70 @@
+{
+  "name": "neuroncodeai-cli",
+  "version": "1.0.0",
+  "description": "Neuron Code CLI — agente de IA local multimodelo para terminal (Ollama, llama.cpp, MCP). Criado por guiz1ndevsccp",
+  "type": "module",
+  "bin": {
+    "neuron": "dist/src/main.js",
+    "neuroncodeai": "dist/src/main.js",
+    "neuroncode": "dist/src/main.js"
+  },
+  "files": [
+    "dist/src",
+    "models",
+    "training/requirements.txt",
+    "training/scripts/*.py",
+    "scripts/demo.mjs",
+    "scripts/real-model.mjs",
+    "scripts/live-smoke.mjs",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node dist/src/main.js",
+    "compile": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "test": "npm run build:all && node --test \"dist/tests/unit/*.test.js\"",
+    "prepublishOnly": "npm run compile && npm test",
+    "test:e2e": "npm run compile && node scripts/run-bash.mjs tests/integration/e2e.sh",
+    "test:py": "node scripts/test-python.mjs",
+    "test:all": "npm test && npm run test:py && npm run test:e2e && npm run test:npm",
+    "release": "npm run compile && node scripts/release.mjs",
+    "test:npm": "npm run compile && node scripts/run-bash.mjs tests/integration/npm-registry.sh",
+    "test:live": "npm run compile && node scripts/live-smoke.mjs",
+    "demo": "npm run compile && node scripts/demo.mjs",
+    "build:all": "tsc -p tsconfig.json"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guiz1ndevsccp/neuroncodeai-cli.git"
+  },
+  "keywords": [
+    "ai",
+    "agent",
+    "cli",
+    "ollama",
+    "llama.cpp",
+    "local-llm",
+    "mcp",
+    "coding-agent",
+    "terminal"
+  ],
+  "author": "guiz1ndevsccp",
+  "homepage": "https://github.com/guiz1ndevsccp/neuroncodeai-cli#readme",
+  "bugs": {
+    "url": "https://github.com/guiz1ndevsccp/neuroncodeai-cli/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
