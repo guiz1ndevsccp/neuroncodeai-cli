@@ -14,8 +14,6 @@ Inferência **local** (Ollama, llama.cpp/llama-server ou outra máquina sua). Se
 ## Instalação
 **Siga abaixo as seguintes instruções para a instalação do NeuronCode na sua máquina:**
 
-> A instalação pelo npm só ficará disponível depois da primeira publicação. Se o site do npm mostrar `Not Found`, siga [as etapas de publicação](docs/PUBLISHING.md); enquanto isso, instale pelo GitHub.
-
     npm install -g neuroncodeai-cli                 # @latest
     npm install -g neuroncodeai-cli@1.0.0           # versão exata
     npm install -g github:guiz1ndevsccp/neuroncodeai-cli   # direto do GitHub
