@@ -41,16 +41,11 @@ A interface interativa usa fundo preto, logo azul e um céu estrelado com conste
     npm run test:all
 
 ## Novidades da versão 1.1.0
-- **Comando renomeado:** o CLI agora é `neuroncode` (alias `neuroncodeai`). O comando antigo `neuron` foi removido.
-- **API keys para 40 provedores de nuvem:** OpenRouter, InfinityRouter, NVIDIA, OpenAI, Anthropic, Google Gemini, Unorouter, Groq, Together, Fireworks, Perplexity, DeepInfra, Cohere, Mistral, DeepSeek, xAI, Cerebras, DashScope, Novita, MiniMax, Modal, Ollama e outros.
-  - `neuroncode apikeys providers` lista todos os provedores disponíveis
-  - `neuroncode apikeys add <provedor> <api-key>` salva a chave localmente
-  - `neuroncode apikeys list`, `neuroncode apikeys test <provedor>` e `neuroncode apikeys remove <provedor>` gerenciam as chaves
-- **Funciona sem Ollama:** se o Ollama não estiver instalado, o CLI não falha mais — avisa e usa automaticamente os provedores de nuvem configurados (o primeiro modelo disponível é selecionado como padrão).
+- **Comando renomeado:** o CLI agora é `neuroncode` (alias `neuroncodeai`).
+- **API keys para provedores de nuvem:** configure chaves com `neuroncode apikeys add <provedor> <api-key>`; use `neuroncode apikeys providers`, `neuroncode apikeys list`, `neuroncode apikeys test <provedor>` e `neuroncode apikeys remove <provedor>` para gerenciar.
+- **Funciona sem Ollama:** se o Ollama não estiver instalado, o agente avisa e usa automaticamente os provedores de nuvem configurados.
 - **Modelos de nuvem:** `neuroncode models cloud` lista as opções; `neuroncode models add <nome> --runtime cloud --provider <id> --model <modelo> --use` cadastra e ativa um modelo de nuvem.
-- **Diagnóstico sem Ollama:** `neuroncode doctor` e `neuroncode runtime status` mostram os provedores de nuvem configurados e não falham quando o Ollama está ausente.
-- **Segurança:** as chaves ficam apenas em `NeuronCode/Dados/apikeys.json` na sua máquina; nunca são commitadas, versionadas ou enviadas a terceiros.
-- **Qualidade:** build TypeScript limpo e 136 testes unitários passando.
+- **Diagnóstico:** `neuroncode doctor` e `neuroncode runtime status` mostram os provedores de nuvem configurados.
 
 ## Licença
 Este projeto é distribuído sob a licença [MIT](LICENSE).
