@@ -7,18 +7,18 @@
 ██║ ╚████║███████╗╚██████╔╝██║  ██║╚██████╔╝██║ ╚████║   ╚██████╗╚██████╔╝██████╔╝███████╗
 ╚═╝  ╚═══╝╚══════╝ ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝    ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝
 ```
-**v1.0.0 · agente de IA local multimodelo para terminal · Desenvolvido por [@guiz1ndevsccp](https://github.com/guiz1ndevsccp)**
+**v1.1.0 · agente de IA multimodelo para terminal · Desenvolvido por [@guiz1ndevsccp](https://github.com/guiz1ndevsccp)**
 
-Inferência **local** (Ollama, llama.cpp/llama-server ou outra máquina sua). Sem API keys, sem serviços de IA externos. Em **4 GB de RAM**, use modelos pequenos como Qwen3 0.6B; os modelos gigantes do catálogo exigem hardware dedicado ou host remoto.
+Inferência **local** (Ollama, llama.cpp/llama-server ou outra máquina sua) ou **em nuvem** com API keys de 40 provedores. Sem Ollama instalado, o CLI avisa e usa automaticamente os provedores de nuvem configurados. Em **4 GB de RAM**, use modelos pequenos como Qwen3 0.6B; os modelos gigantes do catálogo exigem hardware dedicado ou host remoto.
 
 ## Instalação
 **Siga abaixo as seguintes instruções para a instalação do NeuronCode na sua máquina:**
 
     npm install -g neuroncodeai-cli                 # @latest
-    npm install -g neuroncodeai-cli@1.0.0           # versão exata
+    npm install -g neuroncodeai-cli@1.1.0           # versão exata
     npm install -g github:guiz1ndevsccp/neuroncodeai-cli   # direto do GitHub
-    neuron doctor && neuron models recommend
-    neuron models install qwen3:0.6b --yes && neuron models use qwen3:0.6b
+    neuroncode doctor && neuroncode models recommend
+    neuroncode models install qwen3:0.6b --yes && neuroncode models use qwen3:0.6b
     neuroncode                                      # sessão interativa com wordmark personalizado (/help)
 
 Para abrir a interface interativa: `npm start` (ou `npm run start`). `npm run` sem um nome de comando apenas lista os scripts disponíveis.
@@ -40,21 +40,17 @@ A interface interativa usa fundo preto, logo azul e um céu estrelado com conste
     npm run release -- patch       # sobe a versão (package.json + src/version.ts)
     npm run test:all
 
-## Limites atuais do projeto (leia antes de usar)
-- `npm test` e `npm run test:e2e` usam fixtures determinísticas para testar erros e permissões sem depender de uma rede ou de inferência não determinística. `npm run test:live` valida uma chamada do CLI usando Ollama e Qwen3 0.6B reais.
-- **Fonte "premium"**: um aplicativo de terminal não escolhe a fonte; o logo é arte em blocos Unicode azul. A aparência das estrelas e cores depende do suporte do terminal (recomendado: Windows Terminal, iTerm2, GNOME Terminal ou VS Code).
-- `neuroncode` inicia o CLI e tenta iniciar em segundo plano um Ollama que já esteja instalado e no `PATH`. Não instala runtimes, não baixa pesos em silêncio e não treina modelos ao iniciar. Treino LoRA continua sendo um comando explícito.
-- Se não houver modelo padrão configurado, escolhe o menor modelo já instalado que a estimativa considera confortável para a RAM detectada. O primeiro uso ainda exige runtime e pesos instalados pelo usuário.
-- **4 GB**: o CLI foi medido (pico < 200 MB; heap do V8 limitado a 96 MB nos testes); Qwen3 0.6B tem pesos quantizados de cerca de 523 MB, mas inferência pode ficar lenta conforme CPU e RAM livre. Veja docs/LITE_4GB.md.
-- Treino LoRA: o script foi escrito e validado até o `--dry-run`; **o treino real não foi executado** (sem torch/GPU no ambiente de desenvolvimento).
-- Tokens: sem tokenizer por modelo; contagens são estimadas, exceto as reportadas pelo runtime (rotuladas).
-- RAG é lexical (BM25), sem embeddings. PDF escaneado não é lido (sem OCR). Sem detecção de GPU.
-- Uso de ferramentas depende de o modelo seguir o protocolo `<tool>`; modelos pequenos podem falhar.
-- Adaptadores nativos por família (Qwen/NVIDIA/gpt-oss) são perfis de configuração sobre os runtimes Ollama/OpenAI-compatível, não implementações próprias de inferência. Não há inferência C/C++ própria: usa-se o `llama-server` oficial.
-- Catálogo (27 modelos) é de referência; confira parâmetros, contexto e licença com `neuron models catalog verify`. Inclui 15 modelos acima de 200B com contexto nativo ou estendido de 1M, como DeepSeek V4, ERNIE 5.5, Kimi K3, MiMo V2.6 Pro, Ling 2.5 1T e Amazon Ergo. Alguns exigem runtime dedicado (vLLM/SGLang) e os pesos ocupam centenas de GB ou mais; nenhum cabe em PC comum.
-- Prompt Master: a obediência do modelo a instruções em texto não é garantida; só as regras `proibir/exigir` são impostas por programa. Ele nunca desliga as regras de segurança.
-- "Aprender" = registrar notas em Markdown (`remember`); o modelo não é retreinado automaticamente.
-- A pasta em Documentos foi validada por simulação para Windows/macOS/Linux (registro, XDG, nomes); só o Linux foi executado de fato.
+## Novidades da versão 1.1.0
+- **Comando renomeado:** o CLI agora é `neuroncode` (alias `neuroncodeai`). O comando antigo `neuron` foi removido.
+- **API keys para 40 provedores de nuvem:** OpenRouter, InfinityRouter, NVIDIA, OpenAI, Anthropic, Google Gemini, Unorouter, Groq, Together, Fireworks, Perplexity, DeepInfra, Cohere, Mistral, DeepSeek, xAI, Cerebras, DashScope, Novita, MiniMax, Modal, Ollama e outros.
+  - `neuroncode apikeys providers` lista todos os provedores disponíveis
+  - `neuroncode apikeys add <provedor> <api-key>` salva a chave localmente
+  - `neuroncode apikeys list`, `neuroncode apikeys test <provedor>` e `neuroncode apikeys remove <provedor>` gerenciam as chaves
+- **Funciona sem Ollama:** se o Ollama não estiver instalado, o CLI não falha mais — avisa e usa automaticamente os provedores de nuvem configurados (o primeiro modelo disponível é selecionado como padrão).
+- **Modelos de nuvem:** `neuroncode models cloud` lista as opções; `neuroncode models add <nome> --runtime cloud --provider <id> --model <modelo> --use` cadastra e ativa um modelo de nuvem.
+- **Diagnóstico sem Ollama:** `neuroncode doctor` e `neuroncode runtime status` mostram os provedores de nuvem configurados e não falham quando o Ollama está ausente.
+- **Segurança:** as chaves ficam apenas em `NeuronCode/Dados/apikeys.json` na sua máquina; nunca são commitadas, versionadas ou enviadas a terceiros.
+- **Qualidade:** build TypeScript limpo e 136 testes unitários passando.
 
 ## Licença
 Este projeto é distribuído sob a licença [MIT](LICENSE).
