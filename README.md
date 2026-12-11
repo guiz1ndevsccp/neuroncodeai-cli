@@ -21,7 +21,8 @@ Inferência **local** (Ollama, llama.cpp/llama-server ou outra máquina sua) ou 
     neuroncode models install qwen3:0.6b --yes && neuroncode models use qwen3:0.6b
     neuroncode                                      # sessão interativa com wordmark personalizado (/help)
 
-Para abrir a interface interativa: `npm start` (ou `npm run start`). `npm run` sem um nome de comando apenas lista os scripts disponíveis.
+Para abrir a interface interativa em modo de testes: `npm start` (ou `npm run start`). `npm run` sem um nome de comando apenas lista os scripts disponíveis.
+Para iniciar a interface interativa da forma padrão utilize: `neuroncode`
 
 Documentação: [instalação](docs/INSTALL.md) · [uso e comandos](docs/USAGE.md) · [testes, hardware, treino e GitHub](docs/TESTING_HARDWARE_UPDATES.md) · [4 GB / modelos leves](docs/LITE_4GB.md) · [pasta NeuronCode / Prompt Master / memória](docs/NEURONCODE_FOLDER.md) · [segurança](docs/SECURITY.md) · [problemas](docs/TROUBLESHOOTING.md) · [publicação](docs/PUBLISHING.md) · [CHANGELOG](CHANGELOG.md)
 
