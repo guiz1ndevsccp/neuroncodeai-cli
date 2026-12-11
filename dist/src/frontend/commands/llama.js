@@ -8,7 +8,7 @@ import { flagString } from "../args.js";
 export async function llamaCommand(args) {
     const [, sub, file] = args.positionals;
     if (sub !== "serve" || !file) {
-        console.error("uso: neuron llama serve <modelo.gguf> [--bin llama-server] [--port 8080] [--ctx N] [--force]");
+        console.error("uso: neuroncode llama serve <modelo.gguf> [--bin llama-server] [--port 8080] [--ctx N] [--force]");
         return 2;
     }
     const cfg = loadConfig();
@@ -42,7 +42,7 @@ export async function llamaCommand(args) {
     }
     const id = basename(file).replace(/\.gguf$/i, "");
     new ModelRegistry().add(id, srv.base, "openai-compat");
-    console.log(`llama-server pronto em ${srv.base} (contexto configurado: ${ctx}). Cadastrado como "${id}".\nUse: neuron models use ${id}\nCtrl+C encerra o servidor.`);
+    console.log(`llama-server pronto em ${srv.base} (contexto configurado: ${ctx}). Cadastrado como "${id}".\nUse: neuroncode models use ${id}\nCtrl+C encerra o servidor.`);
     await new Promise((resolve) => { srv.proc.on("exit", () => resolve()); process.once("SIGINT", () => srv.proc.kill()); });
     return 0;
 }

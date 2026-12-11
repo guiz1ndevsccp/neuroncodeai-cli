@@ -6,7 +6,7 @@ export async function adaptersCommand(args) {
         if (sub === "list") {
             const l = listAdapters();
             if (!l.length) {
-                console.log("Nenhum adaptador. Importe com: neuron adapters import <diretório>");
+                console.log("Nenhum adaptador. Importe com: neuroncode adapters import <diretório>");
                 return 0;
             }
             for (const a of l)
@@ -15,7 +15,7 @@ export async function adaptersCommand(args) {
         }
         if (sub === "import") {
             if (!arg) {
-                console.error("uso: neuron adapters import <diretório> [--name n]");
+                console.error("uso: neuroncode adapters import <diretório> [--name n]");
                 return 2;
             }
             const a = await importAdapter(arg, flagString(args, "name"));
@@ -26,7 +26,7 @@ export async function adaptersCommand(args) {
             const base = flagString(args, "base");
             const a = listAdapters().find((x) => x.name === arg);
             if (!a || !base) {
-                console.error("uso: neuron adapters modelfile <nome> --base <modelo-ollama>");
+                console.error("uso: neuroncode adapters modelfile <nome> --base <modelo-ollama>");
                 return 2;
             }
             process.stdout.write(modelfileFor(a, base));

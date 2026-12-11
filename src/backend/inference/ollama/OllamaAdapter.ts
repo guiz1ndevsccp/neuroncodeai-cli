@@ -78,7 +78,7 @@ export class OllamaAdapter implements ModelAdapter {
     if (!h.ok) throw new Error(h.detail);
     const installed = await listOllamaModels(this.host);
     if (!installed.some((m) => m.name === this.id || m.name === `${this.id}:latest`)) {
-      throw new Error(`modelo "${this.id}" não está instalado no Ollama (veja: neuron models list)`);
+      throw new Error(`modelo "${this.id}" não está instalado no Ollama (veja: neuroncode models list)`);
     }
   }
 

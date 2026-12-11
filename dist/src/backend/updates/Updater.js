@@ -91,7 +91,7 @@ export function saveState(s) {
 export async function checkForUpdate(o) {
     const now = o.now ?? new Date();
     if (o.repo === PLACEHOLDER_REPO)
-        return { status: "unconfigured", installed: o.installed, latest: null, fromCache: false, detail: "repositório não configurado: neuron config set updateRepo <owner/repo>" };
+        return { status: "unconfigured", installed: o.installed, latest: null, fromCache: false, detail: "repositório não configurado: neuroncode config set updateRepo <owner/repo>" };
     const st = loadState();
     let latest = st.latest, fromCache = false;
     const fresh = st.checkedAt !== null && now.getTime() - Date.parse(st.checkedAt) < TTL_MS;
@@ -169,7 +169,7 @@ export async function installVersion(version, source = { kind: "npm" }) {
         const perm = /EACCES|EPERM|permission denied/i.test(r.err + r.out);
         const notFound = source.kind === "npm" && /E404|404 Not Found|is not in this registry/i.test(r.err + r.out);
         if (notFound)
-            return { ok: false, installedVersion: null, message: `${PACKAGE}@${version} ainda não está publicado no npm. Instale direto do GitHub: neuron update --source github   (ou: npm install -g github:<dono>/<repo>#v${version})` };
+            return { ok: false, installedVersion: null, message: `${PACKAGE}@${version} ainda não está publicado no npm. Instale direto do GitHub: neuroncode update --source github   (ou: npm install -g github:<dono>/<repo>#v${version})` };
         return { ok: false, installedVersion: null, message: perm
                 ? `sem permissão para instalar globalmente. Opções: (1) sudo npm install -g ${PACKAGE}@${version}; (2) configure um prefixo de usuário: npm config set prefix ~/.npm-global e adicione ~/.npm-global/bin ao PATH; (3) use nvm.`
                 : `npm falhou (código ${r.code}): ${r.err.trim().slice(-400)}` };

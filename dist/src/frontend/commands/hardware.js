@@ -20,7 +20,7 @@ export function hardwareCommand(args) {
     const cfg = loadConfig();
     if (sub === "set") {
         if (!key || value === undefined) {
-            console.error("uso: neuron hardware set ram-percent <30..80> | threads <auto|1..256> | context <auto|512..nativo>");
+            console.error("uso: neuroncode hardware set ram-percent <30..80> | threads <auto|1..256> | context <auto|512..nativo>");
             return 2;
         }
         const k = key === "ram-percent" ? "maxModelRamPercent" : key === "threads" ? "ollamaThreads" : key === "context" ? "contextTokens" : "";
@@ -35,7 +35,7 @@ export function hardwareCommand(args) {
             console.error(e.message);
             return 1;
         }
-        console.log(`${key} salvo em ${configPath()}. Use 'neuron hardware show' para conferir; 'reset' remove esses overrides.`);
+        console.log(`${key} salvo em ${configPath()}. Use 'neuroncode hardware show' para conferir; 'reset' remove esses overrides.`);
         return 0;
     }
     if (sub === "reset") {
@@ -44,7 +44,7 @@ export function hardwareCommand(args) {
         return 0;
     }
     if (sub !== "show" && sub !== "limits") {
-        console.error("uso: neuron hardware [show|limits|set|reset]");
+        console.error("uso: neuroncode hardware [show|limits|set|reset]");
         return 2;
     }
     const cpu = cpus();
@@ -81,7 +81,7 @@ export function hardwareCommand(args) {
     show("Estimados confortáveis", comfortable);
     show("Estimados apertados (podem paginar/travar)", tight);
     console.log("\nInfluenciam a execução: tamanho/quantização dos pesos, RAM livre, comprimento do contexto (KV cache), CPU/instruções e largura de banda de memória, GPU/VRAM e espaço em disco para baixar o modelo.");
-    console.log("Os limites persistem em config.json. Ajuste com 'neuron hardware set …' e remova os overrides com 'neuron hardware reset'. O Neuron bloqueia modelos conhecidos que excedem a estimativa configurada.");
+    console.log("Os limites persistem em config.json. Ajuste com 'neuroncode hardware set …' e remova os overrides com 'neuroncode hardware reset'. O Neuron bloqueia modelos conhecidos que excedem a estimativa configurada.");
     return 0;
 }
 //# sourceMappingURL=hardware.js.map

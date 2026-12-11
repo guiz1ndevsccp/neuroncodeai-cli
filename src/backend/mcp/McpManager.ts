@@ -71,7 +71,7 @@ export class McpManager {
     const cfg = this.servers()[name];
     if (!cfg) throw new McpPolicyError(`servidor MCP "${name}" não existe`);
     if (!cfg.enabled) throw new McpPolicyError(`servidor MCP "${name}" está desativado`);
-    if (!cfg.allow.includes(tool)) throw new McpPolicyError(`ferramenta "${tool}" não autorizada no servidor "${name}" (o usuário autoriza com: neuron mcp allow ${name} ${tool})`);
+    if (!cfg.allow.includes(tool)) throw new McpPolicyError(`ferramenta "${tool}" não autorizada no servidor "${name}" (o usuário autoriza com: neuroncode mcp allow ${name} ${tool})`);
     return (await this.connect(name)).callTool(tool, args);
   }
 

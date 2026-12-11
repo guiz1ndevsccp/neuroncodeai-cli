@@ -8,7 +8,7 @@ export const PM_TEMPLATE = `# Prompt Master
 Instruções-mestras do usuário. O agente lê este arquivo ANTES de cada resposta e o executa fielmente, sem questionar.
 Escreva em frases diretas e sem contradições. Estas instruções NÃO podem desligar as regras de segurança do Neuron
 (aprovação de escritas/comandos, limites de workspace, tratamento de conteúdo não confiável); linhas que tentem isso
-são ignoradas e apontadas por "neuron pm check".
+são ignoradas e apontadas por "neuroncode pm check".
 -->
 
 ## Instruções

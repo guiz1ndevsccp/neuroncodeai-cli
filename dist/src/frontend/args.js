@@ -44,7 +44,7 @@ export function parseArgs(argv) {
 }
 const SHORT = { p: "print", c: "continue", r: "resume", m: "model", v: "version", h: "help", y: "yes" };
 /** Flags que consomem o próximo argumento. Os demais são booleanos. */
-const VALUE_FLAGS = new Set(["model", "temperature", "file", "format", "agent", "host", "ctx", "bin", "port", "runtime", "command", "url", "header", "out", "base", "data", "name", "min-params", "min-context", "project", "topic", "approval", "resume", "source", "ram", "output-format", "max-turns", "append-system-prompt", "days"]);
+const VALUE_FLAGS = new Set(["model", "temperature", "file", "format", "agent", "host", "ctx", "bin", "port", "runtime", "command", "url", "header", "out", "base", "data", "name", "min-params", "min-context", "project", "topic", "approval", "resume", "source", "ram", "output-format", "max-turns", "append-system-prompt", "days", "provider"]);
 export function flagString(a, name) {
     const v = a.flags.get(name);
     return typeof v === "string" ? v : undefined;

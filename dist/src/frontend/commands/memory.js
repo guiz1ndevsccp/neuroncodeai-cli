@@ -13,12 +13,12 @@ export function memoryCommand(args) {
         }
         if (sub === "list") {
             const n = m.notes();
-            console.log(n.length ? n.join("\n") : `Sem notas em "${scope}". Adicione: neuron memory add "..."`);
+            console.log(n.length ? n.join("\n") : `Sem notas em "${scope}". Adicione: neuroncode memory add "..."`);
             return 0;
         }
         if (sub === "add") {
             if (!rest.length) {
-                console.error('uso: neuron memory add "nota" [--topic t] [--project p]');
+                console.error('uso: neuroncode memory add "nota" [--topic t] [--project p]');
                 return 2;
             }
             console.log(m.addNote(rest.join(" "), flagString(args, "topic")));

@@ -7,6 +7,8 @@ import { currentProfile } from "../../backend/core/HardwareProfile.js";
 import { listAdapters } from "../../backend/adapters/AdapterStore.js";
 import { loadConfig } from "../../backend/core/config.js";
 import { OllamaAdapter, listOllamaModels } from "../../backend/inference/ollama/OllamaAdapter.js";
+import { AI_PROVIDERS } from "../../backend/inference/providers/providers.js";
+import { getActiveProviders } from "../../backend/storage/ApiKeys.js";
 
 const gb = (b: number): string => (b / 1024 ** 3).toFixed(1) + " GB";
 
@@ -29,12 +31,23 @@ export async function doctorCommand(): Promise<number> {
   console.log(`Cadastros:     ${new ModelRegistry().list().length} modelo(s), ${Object.keys(new McpManager().servers()).length} servidor(es) MCP, ${listAdapters().length} adaptador(es)`);
 
   const prof = currentProfile(cfg.profile);
-  console.log(`Perfil:        ${prof.name} (${prof.ramGB} GB de RAM) — contexto padrão ${prof.contextTokens}, resultados de ferramenta ≤ ${prof.maxResultChars} caracteres, até ${prof.maxSteps} passos por pedido${prof.name === "lite" ? "; funciona em máquinas de 4 GB com modelos leves (neuron models recommend)" : ""}`);
+  console.log(`Perfil:        ${prof.name} (${prof.ramGB} GB de RAM) — contexto padrão ${prof.contextTokens}, resultados de ferramenta ≤ ${prof.maxResultChars} caracteres, até ${prof.maxSteps} passos por pedido${prof.name === "lite" ? "; funciona em máquinas de 4 GB com modelos leves (neuroncode models recommend)" : ""}`);
   console.log(`Memória do CLI: ${(process.memoryUsage().rss / 1024 ** 2).toFixed(0)} MB (RSS deste processo)`);
+  
+  const cloudProviders = getActiveProviders().filter((p) => p !== "ollama");
+  const cloudNames = cloudProviders.map((p) => AI_PROVIDERS.find((x) => x.id === p)?.name ?? p);
+  console.log(`Nuvem:         ${cloudProviders.length ? `${cloudProviders.length} provedor(es) configurado(s): ${cloudNames.join(", ")}` : "nenhum (neuroncode apikeys providers)"}`);
+  
   const health = await new OllamaAdapter("-", cfg.ollamaHost).healthCheck();
   console.log(`Ollama:        ${health.ok ? "OK" : "FALHA"} — ${health.detail}`);
   if (!health.ok) {
-    console.log("Sem runtime: o CLI abre, mas não há inferência. Instale/inicie o Ollama ou ajuste: neuron config set ollamaHost <url>");
+    if (cloudProviders.length) {
+      console.log("Sem Ollama local: o CLI funciona normalmente com os provedores de nuvem configurados. Adicione um modelo: neuroncode models cloud");
+      return 0;
+    }
+    console.log(`Sem runtime: o CLI abre, mas não há inferência. Opções:
+  - Nuvem (sem instalar nada): neuroncode apikeys providers → neuroncode apikeys add <provedor> <chave>
+  - Local: instale/inicie o Ollama em ${cfg.ollamaHost} ou ajuste: neuroncode config set ollamaHost <url>`);
     return 1;
   }
 

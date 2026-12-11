@@ -34,7 +34,7 @@ export function configCommand(args) {
     }
     if (sub === "get") {
         if (!key || !(key in cfg)) {
-            console.error("uso: neuron config get <chave>");
+            console.error("uso: neuroncode config get <chave>");
             return 2;
         }
         console.log(String(cfg[key]));
@@ -42,7 +42,7 @@ export function configCommand(args) {
     }
     if (sub === "set") {
         if (!key || rest.length === 0) {
-            console.error("uso: neuron config set <chave> <valor>");
+            console.error("uso: neuroncode config set <chave> <valor>");
             return 2;
         }
         try {

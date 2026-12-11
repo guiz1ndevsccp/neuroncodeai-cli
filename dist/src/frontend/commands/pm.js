@@ -23,11 +23,11 @@ export function pmCommand(args) {
                 console.log(`Criado: ${file}`);
                 return 0;
             case "show":
-                console.log(existsSync(file) ? readFileSync(file, "utf8") : `(não existe) crie com: neuron pm init${project ? ` --project ${project}` : ""}`);
+                console.log(existsSync(file) ? readFileSync(file, "utf8") : `(não existe) crie com: neuroncode pm init${project ? ` --project ${project}` : ""}`);
                 return 0;
             case "add": {
                 if (!rest.length) {
-                    console.error('uso: neuron pm add "instrução" [--project p]');
+                    console.error('uso: neuroncode pm add "instrução" [--project p]');
                     return 2;
                 }
                 if (!existsSync(file))
@@ -56,7 +56,7 @@ export function pmCommand(args) {
             case "check": {
                 const pm = loadPromptMaster(project ? projectPath(project) : null);
                 if (!pm.sources.length) {
-                    console.log("Nenhum Prompt Master encontrado (neuron pm init).");
+                    console.log("Nenhum Prompt Master encontrado (neuroncode pm init).");
                     return 0;
                 }
                 console.log(`Arquivos: ${pm.sources.join(", ")}\nRegras verificáveis: ${pm.rules.length}`);

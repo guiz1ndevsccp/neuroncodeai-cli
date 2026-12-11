@@ -1,5 +1,6 @@
 import { parseArgs } from "./frontend/args.js";
 import { agentsCommand } from "./frontend/commands/agents.js";
+import { apikeysCommand } from "./frontend/commands/apikeys.js";
 import { chatCommand } from "./frontend/commands/chat.js";
 import { configCommand } from "./frontend/commands/config.js";
 import { doctorCommand } from "./frontend/commands/doctor.js";
@@ -24,14 +25,14 @@ import { currentProfile } from "./backend/core/HardwareProfile.js";
 import { loadConfig } from "./backend/core/config.js";
 import { CREATOR, detectColor, renderBanner } from "./frontend/terminal/Branding.js";
 import { VERSION } from "./version.js";
-const HELP = `neuron ${VERSION} — agente de IA local para terminal, criado por ${CREATOR}
+const HELP = `neuroncode ${VERSION} — agente de IA multimodelo para terminal, criado por ${CREATOR}
 
 USO
-  neuron | neuroncode | neuroncodeai sessão interativa com o wordmark Neuron Code
-  neuron "pedido"                     abre a sessão já executando o pedido
-  neuron -p "pedido"                  modo não interativo: imprime só a resposta (aceita stdin: cat x | neuron -p "resuma")
-  neuron run|exec "pedido"            o mesmo que -p (nomes do OpenCode e do Codex)
-  neuron -c | --continue              retoma a última conversa      neuron -r <id> | --resume <id>   retoma uma específica
+  neuroncode | neuroncodeai sessão interativa com o wordmark Neuron Code
+  neuroncode "pedido"                     abre a sessão já executando o pedido
+  neuroncode -p "pedido"                  modo não interativo: imprime só a resposta (aceita stdin: cat x | neuroncode -p "resuma")
+  neuroncode run|exec "pedido"            o mesmo que -p (nomes do OpenCode e do Codex)
+  neuroncode -c | --continue              retoma a última conversa      neuroncode -r <id> | --resume <id>   retoma uma específica
 
 OPÇÕES DA SESSÃO
   -m, --model <m>        modelo               --agent auto|build|plan|coding|debug|file|research
@@ -46,9 +47,10 @@ COMANDOS
   history|sessions   stats   config   project   tools   memory   pm   mcp   llama   adapters   train
   update|upgrade   doctor   where   init   about   completion   version   help
   hardware [show|set|reset]   runtime [status|start]   train setup|doctor|lora|...
+  apikeys [list|add|remove|test|providers]   gerencia chaves de API de provedores de IA
 Na sessão: /help lista os comandos de barra (/model /agent /plan /build /compact /undo /diff /status /cost ...).
 `;
-const KNOWN = ["chat", "run", "exec", "models", "model", "config", "llama", "mcp", "agents", "agent", "history", "sessions", "ls", "stats", "project", "tools", "memory", "pm", "prompt-master", "where", "adapters", "train", "update", "upgrade", "init", "completion", "doctor", "about", "version", "help", "hardware", "runtime"];
+const KNOWN = ["chat", "run", "exec", "models", "model", "config", "llama", "mcp", "agents", "agent", "history", "sessions", "ls", "stats", "project", "tools", "memory", "pm", "prompt-master", "where", "adapters", "train", "update", "upgrade", "init", "completion", "doctor", "about", "version", "help", "hardware", "runtime", "apikeys"];
 function lev(a, b) {
     const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
     for (let j = 1; j <= b.length; j++)
@@ -58,7 +60,7 @@ function lev(a, b) {
             d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     return d[a.length][b.length];
 }
-/** "neuron modles" → sugere "models" em vez de tratar como pedido ao modelo. */
+/** "neuroncode modles" → sugere "models" em vez de tratar como pedido ao modelo. */
 export const suggestCommand = (w) => (w.length >= 3 && w.length <= 12 && !/\s/.test(w) ? KNOWN.find((k) => lev(w, k) <= (w.length <= 4 ? 1 : 2) && k !== w) ?? null : null);
 function aboutText() {
     const cfg = loadConfig();
@@ -112,6 +114,7 @@ export async function main() {
         case "init": return initCommand();
         case "completion": return completionCommand(args);
         case "doctor": return doctorCommand();
+        case "apikeys": return apikeysCommand(args);
         case "about":
             console.log(aboutText());
             return 0;
@@ -119,7 +122,7 @@ export async function main() {
             // palavra desconhecida: erro de digitação de comando ou pedido em linguagem natural (como `claude "..."`).
             const guess = args.positionals.length === 1 ? suggestCommand(first) : null;
             if (guess) {
-                console.error(`comando desconhecido: ${first}. Você quis dizer "${guess}"? (para enviar como pedido use: neuron -p "${first}")`);
+                console.error(`comando desconhecido: ${first}. Você quis dizer "${guess}"? (para enviar como pedido use: neuroncode -p "${first}")`);
                 return 2;
             }
             return chatCommand(args, mode(joined(args.positionals)));

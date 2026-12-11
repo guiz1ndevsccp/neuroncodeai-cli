@@ -89,7 +89,7 @@ export class McpManager {
         if (!cfg.enabled)
             throw new McpPolicyError(`servidor MCP "${name}" está desativado`);
         if (!cfg.allow.includes(tool))
-            throw new McpPolicyError(`ferramenta "${tool}" não autorizada no servidor "${name}" (o usuário autoriza com: neuron mcp allow ${name} ${tool})`);
+            throw new McpPolicyError(`ferramenta "${tool}" não autorizada no servidor "${name}" (o usuário autoriza com: neuroncode mcp allow ${name} ${tool})`);
         return (await this.connect(name)).callTool(tool, args);
     }
     /** Ferramentas autorizadas de servidores ativos, para o agente descobrir o que existe. */

@@ -315,7 +315,7 @@ export class ToolExecutor {
                 if (typeof args !== "object" || args === null || Array.isArray(args))
                     throw new ToolError('"arguments" deve ser um objeto');
                 if (!mcp.isAllowed(server, name))
-                    throw new ToolError(`ferramenta "${name}" não autorizada no servidor "${server}" (o usuário autoriza com: neuron mcp allow ${server} ${name})`);
+                    throw new ToolError(`ferramenta "${name}" não autorizada no servidor "${server}" (o usuário autoriza com: neuroncode mcp allow ${server} ${name})`);
                 const ok = await this.approver.approve({ tool, summary: `mcp ${server}.${name} ${JSON.stringify(args).slice(0, 200)}`, risk: "command" });
                 if (!ok)
                     return { ok: false, output: "negado pelo usuário" };

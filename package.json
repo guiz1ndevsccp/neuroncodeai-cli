@@ -1,12 +1,11 @@
 {
   "name": "neuroncodeai-cli",
-  "version": "1.0.0",
-  "description": "Neuron Code CLI — agente de IA local multimodelo para terminal (Ollama, llama.cpp, MCP). Criado por guiz1ndevsccp",
+  "version": "1.1.0",
+  "description": "Neuron Code CLI — agente de IA multimodelo para terminal (Ollama, llama.cpp, OpenRouter, OpenAI, Anthropic, Google, NVIDIA, InfinityRouter, Unorouter, MCP). Criado por guiz1ndevsccp",
   "type": "module",
   "bin": {
-    "neuron": "dist/src/main.js",
-    "neuroncodeai": "dist/src/main.js",
-    "neuroncode": "dist/src/main.js"
+    "neuroncode": "dist/src/main.js",
+    "neuroncodeai": "dist/src/main.js"
   },
   "files": [
     "dist/src",

@@ -28,7 +28,7 @@ export function findProject(name) {
 export function projectPath(name) {
     const n = findProject(name);
     if (!n)
-        throw new Error(`projeto "${name}" não existe (veja: neuron project list)`);
+        throw new Error(`projeto "${name}" não existe (veja: neuroncode project list)`);
     return join(getLayout().projetos, n);
 }
 export function createProject(name, pmTemplate, platform = process.platform) {

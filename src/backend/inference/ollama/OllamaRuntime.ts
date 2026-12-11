@@ -47,5 +47,7 @@ export async function ensureOllamaRunning(host: string, timeoutMs = 8000, hooks:
     await new Promise((r) => setTimeout(r, 150));
   }
   const reason = spawnError ? ` (${spawnError.message})` : "";
-  throw new Error(`Ollama não iniciou em ${base}${reason}. Instale o Ollama e deixe o comando ollama disponível no PATH, ou defina NEURON_OLLAMA_BIN.`);
+  // Não lança erro, apenas avisa que Ollama não está disponível
+  // O sistema fará fallback para provedores de nuvem
+  console.warn(`Aviso: Ollama não iniciou em ${base}${reason}. Usando provedores de nuvem configurados.`);
 }

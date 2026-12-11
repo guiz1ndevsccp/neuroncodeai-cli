@@ -15,14 +15,14 @@ export function historyCommand(args: ParsedArgs): number {
       return 0;
     }
     case "search": {
-      if (!arg) { console.error("uso: neuron history search <texto>"); return 2; }
+      if (!arg) { console.error("uso: neuroncode history search <texto>"); return 2; }
       const hits = store.search(args.positionals.slice(2).join(" "));
       if (hits.length === 0) { console.log("Nada encontrado."); return 0; }
       for (const h of hits) console.log(`${String(h.conversation.id).padStart(4)} ${h.conversation.title}\n       ...${h.snippet}...`);
       return 0;
     }
     case "export": {
-      if (!Number.isInteger(id)) { console.error("uso: neuron history export <id> [--format json|md]"); return 2; }
+      if (!Number.isInteger(id)) { console.error("uso: neuroncode history export <id> [--format json|md]"); return 2; }
       const f = flagString(args, "format") ?? "md";
       if (f !== "json" && f !== "md") { console.error("formato deve ser json ou md"); return 2; }
       const out = store.exportConversation(id, f);
@@ -31,14 +31,14 @@ export function historyCommand(args: ParsedArgs): number {
       return 0;
     }
     case "delete": {
-      if (!Number.isInteger(id)) { console.error("uso: neuron history delete <id> --yes"); return 2; }
+      if (!Number.isInteger(id)) { console.error("uso: neuroncode history delete <id> --yes"); return 2; }
       if (!args.flags.has("yes")) { console.error("Exclusão é permanente. Repita com --yes para confirmar."); return 1; }
       if (!store.delete(id)) { console.error(`conversa ${id} não existe`); return 1; }
       console.log(`Conversa ${id} excluída.`);
       return 0;
     }
     case "rename": case "pin": case "unpin": case "archive": case "unarchive": {
-      if (!Number.isInteger(id)) { console.error(`uso: neuron history ${sub} <id>${sub === "rename" ? " <título>" : ""}`); return 2; }
+      if (!Number.isInteger(id)) { console.error(`uso: neuroncode history ${sub} <id>${sub === "rename" ? " <título>" : ""}`); return 2; }
       const ok = sub === "rename" ? store.rename(id, args.positionals.slice(3).join(" ") || "sem título")
         : sub === "pin" || sub === "unpin" ? store.setPinned(id, sub === "pin")
         : store.setArchived(id, sub === "archive");

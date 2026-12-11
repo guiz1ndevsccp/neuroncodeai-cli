@@ -4,8 +4,8 @@ import { configDir } from "../../core/config.js";
 
 export const MAX_MODELS = 20;
 
-export type Runtime = "ollama" | "openai-compat";
-export interface RegisteredModel { id: string; runtime: Runtime; host: string | null; model?: string; addedAt: string }
+export type Runtime = "ollama" | "openai-compat" | "cloud";
+export interface RegisteredModel { id: string; runtime: Runtime; host: string | null; model?: string; providerId?: string; addedAt: string }
 
 export const isLoopback = (host: string): boolean => {
   try { const h = new URL(host).hostname; return h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h === "::1"; } catch { return false; }
@@ -27,13 +27,13 @@ export class ModelRegistry {
     renameSync(tmp, this.file);
   }
 
-  add(id: string, host: string | null = null, runtime: Runtime = "ollama", model?: string): RegisteredModel {
+  add(id: string, host: string | null = null, runtime: Runtime = "ollama", model?: string, providerId?: string): RegisteredModel {
     if (host) new URL(host);
     const models = this.list();
     const dup = models.find((m) => m.id === id);
     if (dup) return dup;
     if (models.length >= MAX_MODELS) throw new Error(`limite de ${MAX_MODELS} modelos cadastrados atingido; remova algum antes`);
-    const entry: RegisteredModel = { id, runtime, host: host ? host.replace(/\/+$/, "") : null, ...(model && { model }), addedAt: new Date().toISOString() };
+    const entry: RegisteredModel = { id, runtime, host: host ? host.replace(/\/+$/, "") : null, ...(model && { model }), ...(providerId && { providerId }), addedAt: new Date().toISOString() };
     this.save([...models, entry]);
     return entry;
   }
@@ -48,9 +48,10 @@ export class ModelRegistry {
 
   get(id: string): RegisteredModel | undefined { return this.list().find((m) => m.id === id); }
 
-  /** Host efetivo e se a inferência é local ou em outra máquina do usuário. */
+  /** Host efetivo e se a inferência é local ou em outra máquina do usuário (cloud = remoto). */
   resolve(id: string, defaultHost: string): { host: string; remote: boolean } {
-    const host = this.get(id)?.host ?? defaultHost;
-    return { host, remote: !isLoopback(host) };
+    const entry = this.get(id);
+    const host = entry?.host ?? defaultHost;
+    return { host, remote: entry?.runtime === "cloud" ? true : !isLoopback(host) };
   }
 }

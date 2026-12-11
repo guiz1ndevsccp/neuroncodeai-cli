@@ -14,9 +14,9 @@ export function pmCommand(args: ParsedArgs): number {
     switch (sub) {
       case "path": console.log(file); return 0;
       case "init": if (existsSync(file)) { console.log(`${file} já existe; nada foi alterado.`); return 0; } writeFileSync(file, PM_TEMPLATE); console.log(`Criado: ${file}`); return 0;
-      case "show": console.log(existsSync(file) ? readFileSync(file, "utf8") : `(não existe) crie com: neuron pm init${project ? ` --project ${project}` : ""}`); return 0;
+      case "show": console.log(existsSync(file) ? readFileSync(file, "utf8") : `(não existe) crie com: neuroncode pm init${project ? ` --project ${project}` : ""}`); return 0;
       case "add": {
-        if (!rest.length) { console.error('uso: neuron pm add "instrução" [--project p]'); return 2; }
+        if (!rest.length) { console.error('uso: neuroncode pm add "instrução" [--project p]'); return 2; }
         if (!existsSync(file)) writeFileSync(file, PM_TEMPLATE);
         const before = parsePromptMaster(readFileSync(file, "utf8")).errors.length;
         const line = `- ${rest.join(" ")}\n`;
@@ -32,7 +32,7 @@ export function pmCommand(args: ParsedArgs): number {
       }
       case "check": {
         const pm = loadPromptMaster(project ? projectPath(project) : null);
-        if (!pm.sources.length) { console.log("Nenhum Prompt Master encontrado (neuron pm init)."); return 0; }
+        if (!pm.sources.length) { console.log("Nenhum Prompt Master encontrado (neuroncode pm init)."); return 0; }
         console.log(`Arquivos: ${pm.sources.join(", ")}\nRegras verificáveis: ${pm.rules.length}`);
         for (const w of pm.warnings) console.log(`AVISO: ${w}`);
         for (const e of pm.errors) console.error(`ERRO: ${e}`);

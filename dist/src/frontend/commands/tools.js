@@ -11,10 +11,10 @@ export function toolsCommand(args) {
         }
         if (sub === "new") {
             if (!name) {
-                console.error("uso: neuron tools new <nome>");
+                console.error("uso: neuroncode tools new <nome>");
                 return 2;
             }
-            console.log(`Criada: ${createToolFile(name)}\nEdite o arquivo (nome, descricao, comando, parametros) e rode: neuron tools check`);
+            console.log(`Criada: ${createToolFile(name)}\nEdite o arquivo (nome, descricao, comando, parametros) e rode: neuroncode tools check`);
             return 0;
         }
         if (sub === "show") {
@@ -30,7 +30,7 @@ export function toolsCommand(args) {
             for (const p of problems)
                 console.error(`INVÁLIDA ${p.file}: ${p.errors.join("; ")}`);
             if (!tools.length && !problems.length)
-                console.log("Nenhuma ferramenta. Crie com: neuron tools new <nome>");
+                console.log("Nenhuma ferramenta. Crie com: neuroncode tools new <nome>");
             return problems.length && sub === "check" ? 1 : 0;
         }
         console.error(`subcomando desconhecido: tools ${sub} (list new show check path)`);

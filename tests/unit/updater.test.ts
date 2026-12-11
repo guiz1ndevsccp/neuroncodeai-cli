@@ -113,10 +113,10 @@ test("completion bash: sintaxe válida e completa comandos e subcomandos de verd
   if (probe.error || probe.stdout.trim() !== "probe") return t.skip("Bash funcional não está disponível neste sistema");
   const s = completionScript("bash")!;
   assert.ok(completionScript("zsh") && completionScript("powershell") && completionScript("fish") === null);
-  const run = (words: string, cword: number): string => spawnSync(bash, ["-c", `${s}\nCOMP_WORDS=(${words}); COMP_CWORD=${cword}; _neuron_complete; echo "\${COMPREPLY[@]}"`], { encoding: "utf8" }).stdout.trim();
-  assert.equal(run("neuron mo", 1), "models");
-  assert.equal(run("neuron models ins", 2), "install");
-  assert.match(run("neuron mcp a", 2), /add/); assert.match(run("neuron mcp a", 2), /allow/);
+  const run = (words: string, cword: number): string => spawnSync(bash, ["-c", `${s}\nCOMP_WORDS=(${words}); COMP_CWORD=${cword}; _neuroncode_complete; echo "\${COMPREPLY[@]}"`], { encoding: "utf8" }).stdout.trim();
+  assert.equal(run("neuroncode mo", 1), "models");
+  assert.equal(run("neuroncode models ins", 2), "install");
+  assert.match(run("neuroncode mcp a", 2), /add/); assert.match(run("neuroncode mcp a", 2), /allow/);
   assert.equal(spawnSync(bash, ["-n", "-c", s]).status, 0);
 });
 

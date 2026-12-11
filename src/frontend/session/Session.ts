@@ -3,6 +3,7 @@ import { dirname, isAbsolute, join, resolve as resolvePath } from "node:path";
 import { existsSync, statSync } from "node:fs";
 import { loadConfig, saveConfig, type Language, type NeuronConfig } from "../../backend/core/config.js";
 import { createAdapter } from "../../backend/inference/AdapterFactory.js";
+import { autoConfigureCloudModel, hasAnyCloudProvider } from "../../backend/inference/cloud/AutoCloud.js";
 import type { ModelAdapter } from "../../backend/inference/ModelAdapter.js";
 import { ModelRegistry } from "../../backend/inference/runtime-manager/ModelRegistry.js";
 import { assessCompatibility } from "../../backend/inference/runtime-manager/Compatibility.js";
@@ -121,11 +122,23 @@ export class Session {
     this.args = args; this.ui = ui; this.ask = init.ask;
     this.cfg = loadConfig();
     this.profile = currentProfile(this.cfg.profile);
-    const modelId = init.modelId ?? flagString(args, "model") ?? this.cfg.defaultModel;
-    if (!modelId) throw new Error("Nenhum modelo selecionado. Use: neuron models recommend, neuron models install <modelo> --yes e neuron models use <modelo>");
+    let modelId = init.modelId ?? flagString(args, "model") ?? this.cfg.defaultModel;
+    if (!modelId) {
+      const cloud = autoConfigureCloudModel();
+      if (cloud) {
+        modelId = cloud.id;
+        this.cfg.defaultModel = cloud.id;
+        saveConfig(this.cfg);
+      }
+    }
+    if (!modelId) {
+      throw new Error(hasAnyCloudProvider()
+        ? "Nenhum modelo selecionado. Use: neuroncode models cloud e neuroncode models add <nome> --runtime cloud --provider <provedor> --model <modelo>"
+        : "Nenhum modelo selecionado. Opções:\n  Nuvem (sem Ollama): neuroncode apikeys providers → neuroncode apikeys add <provedor> <chave> → neuroncode models add <nome> --runtime cloud --provider <provedor> --model <modelo>\n  Local: neuroncode models recommend → neuroncode models install <modelo> --yes → neuroncode models use <modelo>");
+    }
     if (args.flags.has("safe-mode") && args.flags.has("auto-approve")) throw new SessionUsageError("--safe-mode e --auto-approve são excludentes");
     this.agentMode = flagString(args, "agent") ?? "auto";
-    if (this.agentMode !== "auto" && !AGENTS[this.agentMode]) throw new SessionUsageError(`agente desconhecido: ${this.agentMode} (veja: neuron agents list)`);
+    if (this.agentMode !== "auto" && !AGENTS[this.agentMode]) throw new SessionUsageError(`agente desconhecido: ${this.agentMode} (veja: neuroncode agents list)`);
     this.fullPower = args.flags.has("full-power");
     this.appendSystem = flagString(args, "append-system-prompt") ?? "";
 
@@ -138,7 +151,7 @@ export class Session {
     const wanted = args.flags.has("cwd") ? null : (flagString(args, "project") ?? this.cfg.activeProject);
     if (wanted) {
       this.projectName = findProject(wanted);
-      if (!this.projectName && flagString(args, "project")) throw new SessionUsageError(`projeto "${wanted}" não existe (veja: neuron project list)`);
+      if (!this.projectName && flagString(args, "project")) throw new SessionUsageError(`projeto "${wanted}" não existe (veja: neuroncode project list)`);
       if (!this.projectName) ui.warn(`projeto ativo "${wanted}" não existe mais; usando o diretório atual`);
     }
     this.root = this.projectName ? projectPath(this.projectName) : process.cwd();
@@ -201,7 +214,7 @@ export class Session {
     if (!r.remote) {
       const known = loadCatalog(undefined, undefined, "all").find((m) => m.id === modelId || m.ollamaTag === modelId);
       if (known?.paramsTotalB !== null && known?.paramsTotalB !== undefined && fitForRam(known.paramsTotalB, detectRam(), this.cfg.maxModelRamPercent) === "no") {
-        throw new Error(`modelo ${modelId} bloqueado pelo perfil de memória: os pesos e o runtime não cabem com segurança em ${this.profile.ramGB} GB de RAM. Use neuron models recommend ou escolha um host remoto.`);
+        throw new Error(`modelo ${modelId} bloqueado pelo perfil de memória: os pesos e o runtime não cabem com segurança em ${this.profile.ramGB} GB de RAM. Use neuroncode models recommend ou escolha um host remoto.`);
       }
     }
     const adapter = createAdapter(registry.get(modelId), modelId, this.cfg.ollamaHost);
@@ -217,8 +230,8 @@ export class Session {
       const mem = await adapter.getMemoryRequirements().catch(() => null);
       if (mem?.diskBytes) {
         const v = assessCompatibility({ diskBytes: mem.diskBytes, kvBytes: null, ramTotal: detectRam(), ramFree: freemem(), remote: false });
-        if (v.verdict === "incompatible") this.ui.warn(`o modelo ${modelId} (${(mem.diskBytes / 1024 ** 3).toFixed(1)} GB) provavelmente NÃO cabe nesta máquina (${this.profile.ramGB} GB de RAM). Modelos leves: neuron models recommend`);
-        else if (v.verdict === "limited") this.ui.warn(`o modelo ${modelId} deve rodar apertado nesta máquina (${this.profile.ramGB} GB de RAM); feche outros programas ou escolha um menor (neuron models recommend)`);
+        if (v.verdict === "incompatible") this.ui.warn(`o modelo ${modelId} (${(mem.diskBytes / 1024 ** 3).toFixed(1)} GB) provavelmente NÃO cabe nesta máquina (${this.profile.ramGB} GB de RAM). Modelos leves: neuroncode models recommend`);
+        else if (v.verdict === "limited") this.ui.warn(`o modelo ${modelId} deve rodar apertado nesta máquina (${this.profile.ramGB} GB de RAM); feche outros programas ou escolha um menor (neuroncode models recommend)`);
       }
     }
   }
@@ -232,7 +245,7 @@ export class Session {
   /** Carrega uma conversa salva (mensagens e transcrição) para continuar de onde parou. */
   resume(id: number): void {
     const c = this.store.get(id);
-    if (!c) throw new SessionUsageError(`conversa ${id} não existe (veja: neuron sessions)`);
+    if (!c) throw new SessionUsageError(`conversa ${id} não existe (veja: neuroncode sessions)`);
     for (const m of this.store.messages(id)) if (m.role === "user" || m.role === "assistant") this.engine.messages.push({ role: m.role, content: m.content });
     this.conversationId = id;
     this.transcript = new TranscriptWriter(id, c.title, c.model, this.projectName, undefined, new Date(c.created_at));

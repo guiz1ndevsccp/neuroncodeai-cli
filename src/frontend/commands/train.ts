@@ -44,14 +44,14 @@ export function trainCommand(rest: string[]): Promise<number> {
       if (code !== 0) return code;
       code = await run(venvPython, ["-m", "pip", "install", "-r", join(packageRoot(), "training", "requirements.txt")]);
       if (code !== 0) return code;
-      console.log("Ambiente de treino pronto. Rode 'neuron train doctor' para verificar ou 'neuron train lora ...' para treinar um adaptador.");
+      console.log("Ambiente de treino pronto. Rode 'neuroncode train doctor' para verificar ou 'neuroncode train lora ...' para treinar um adaptador.");
       return 0;
     })();
   }
   if (sub === "doctor") {
     const pyInfo = spawnSync(py, ["-c", "import sys;print(sys.version.split()[0])"], { encoding: "utf8", windowsHide: true });
     console.log(`Python: ${pyInfo.status === 0 ? pyInfo.stdout.trim() : "não encontrado"} (${py})`);
-    if (pyInfo.status !== 0) { console.log("Prepare com 'neuron train setup'."); return Promise.resolve(1); }
+    if (pyInfo.status !== 0) { console.log("Prepare com 'neuroncode train setup'."); return Promise.resolve(1); }
     const deps = spawnSync(py, ["-c", "import importlib.util as u;print(' '.join(n+':'+('ok' if u.find_spec(m) else 'ausente') for n,m in [('torch','torch'),('transformers','transformers'),('peft','peft'),('accelerate','accelerate')]))"], { encoding: "utf8", windowsHide: true });
     console.log(`Dependências: ${deps.status === 0 ? deps.stdout.trim() : "erro ao consultar"}`);
     const gpu = spawnSync(py, ["-c", "import torch;print('CUDA='+str(torch.cuda.is_available()))"], { encoding: "utf8", windowsHide: true });
@@ -60,11 +60,11 @@ export function trainCommand(rest: string[]): Promise<number> {
     return Promise.resolve(deps.status === 0 && !deps.stdout.includes("ausente") ? 0 : 1);
   }
   const m = sub ? MAP[sub] : undefined;
-  if (!m) { console.error(`uso: neuron train <setup|doctor|${Object.keys(MAP).join("|")}> [opções do script]\n('setup' prepara dependências isoladas; treino real exige RAM/GPU suficiente)`); return Promise.resolve(2); }
+  if (!m) { console.error(`uso: neuroncode train <setup|doctor|${Object.keys(MAP).join("|")}> [opções do script]\n('setup' prepara dependências isoladas; treino real exige RAM/GPU suficiente)`); return Promise.resolve(2); }
   const script = join(packageRoot(), "training", "scripts", m[0]);
   return new Promise((res) => {
     const c = spawn(py, [script, ...m[1], ...args], { stdio: "inherit" });
-    c.on("error", (e: NodeJS.ErrnoException) => { console.error(e.code === "ENOENT" ? `Python 3 não encontrado ("${py}"). Ele só é necessário para 'neuron train'; defina NEURON_PYTHON se estiver em outro caminho.` : e.message); res(1); });
+    c.on("error", (e: NodeJS.ErrnoException) => { console.error(e.code === "ENOENT" ? `Python 3 não encontrado ("${py}"). Ele só é necessário para 'neuroncode train'; defina NEURON_PYTHON se estiver em outro caminho.` : e.message); res(1); });
     c.on("close", (code) => res(code ?? 1));
   });
 }

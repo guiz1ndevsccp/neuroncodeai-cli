@@ -18,7 +18,7 @@ export function historyCommand(args) {
         }
         case "search": {
             if (!arg) {
-                console.error("uso: neuron history search <texto>");
+                console.error("uso: neuroncode history search <texto>");
                 return 2;
             }
             const hits = store.search(args.positionals.slice(2).join(" "));
@@ -32,7 +32,7 @@ export function historyCommand(args) {
         }
         case "export": {
             if (!Number.isInteger(id)) {
-                console.error("uso: neuron history export <id> [--format json|md]");
+                console.error("uso: neuroncode history export <id> [--format json|md]");
                 return 2;
             }
             const f = flagString(args, "format") ?? "md";
@@ -50,7 +50,7 @@ export function historyCommand(args) {
         }
         case "delete": {
             if (!Number.isInteger(id)) {
-                console.error("uso: neuron history delete <id> --yes");
+                console.error("uso: neuroncode history delete <id> --yes");
                 return 2;
             }
             if (!args.flags.has("yes")) {
@@ -70,7 +70,7 @@ export function historyCommand(args) {
         case "archive":
         case "unarchive": {
             if (!Number.isInteger(id)) {
-                console.error(`uso: neuron history ${sub} <id>${sub === "rename" ? " <título>" : ""}`);
+                console.error(`uso: neuroncode history ${sub} <id>${sub === "rename" ? " <título>" : ""}`);
                 return 2;
             }
             const ok = sub === "rename" ? store.rename(id, args.positionals.slice(3).join(" ") || "sem título")

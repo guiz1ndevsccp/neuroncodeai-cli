@@ -32,7 +32,7 @@ export function findProject(name: string): string | null {
 
 export function projectPath(name: string): string {
   const n = findProject(name);
-  if (!n) throw new Error(`projeto "${name}" não existe (veja: neuron project list)`);
+  if (!n) throw new Error(`projeto "${name}" não existe (veja: neuroncode project list)`);
   return join(getLayout().projetos, n);
 }
 

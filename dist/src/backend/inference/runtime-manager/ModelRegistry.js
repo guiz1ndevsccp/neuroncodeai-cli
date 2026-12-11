@@ -28,7 +28,7 @@ export class ModelRegistry {
         writeFileSync(tmp, JSON.stringify({ version: 1, models }, null, 2));
         renameSync(tmp, this.file);
     }
-    add(id, host = null, runtime = "ollama", model) {
+    add(id, host = null, runtime = "ollama", model, providerId) {
         if (host)
             new URL(host);
         const models = this.list();
@@ -37,7 +37,7 @@ export class ModelRegistry {
             return dup;
         if (models.length >= MAX_MODELS)
             throw new Error(`limite de ${MAX_MODELS} modelos cadastrados atingido; remova algum antes`);
-        const entry = { id, runtime, host: host ? host.replace(/\/+$/, "") : null, ...(model && { model }), addedAt: new Date().toISOString() };
+        const entry = { id, runtime, host: host ? host.replace(/\/+$/, "") : null, ...(model && { model }), ...(providerId && { providerId }), addedAt: new Date().toISOString() };
         this.save([...models, entry]);
         return entry;
     }
@@ -50,10 +50,11 @@ export class ModelRegistry {
         return true;
     }
     get(id) { return this.list().find((m) => m.id === id); }
-    /** Host efetivo e se a inferência é local ou em outra máquina do usuário. */
+    /** Host efetivo e se a inferência é local ou em outra máquina do usuário (cloud = remoto). */
     resolve(id, defaultHost) {
-        const host = this.get(id)?.host ?? defaultHost;
-        return { host, remote: !isLoopback(host) };
+        const entry = this.get(id);
+        const host = entry?.host ?? defaultHost;
+        return { host, remote: entry?.runtime === "cloud" ? true : !isLoopback(host) };
     }
 }
 //# sourceMappingURL=ModelRegistry.js.map

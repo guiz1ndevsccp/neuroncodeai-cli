@@ -8,7 +8,7 @@ import { flagString, type ParsedArgs } from "../args.js";
 
 export async function llamaCommand(args: ParsedArgs): Promise<number> {
   const [, sub, file] = args.positionals;
-  if (sub !== "serve" || !file) { console.error("uso: neuron llama serve <modelo.gguf> [--bin llama-server] [--port 8080] [--ctx N] [--force]"); return 2; }
+  if (sub !== "serve" || !file) { console.error("uso: neuroncode llama serve <modelo.gguf> [--bin llama-server] [--port 8080] [--ctx N] [--force]"); return 2; }
   const cfg = loadConfig();
   let size: number;
   try { size = assertGguf(file); } catch (e) { console.error((e as Error).message); return 1; }
@@ -23,7 +23,7 @@ export async function llamaCommand(args: ParsedArgs): Promise<number> {
   catch (e) { console.error((e as Error).message); return 1; }
   const id = basename(file).replace(/\.gguf$/i, "");
   new ModelRegistry().add(id, srv.base, "openai-compat");
-  console.log(`llama-server pronto em ${srv.base} (contexto configurado: ${ctx}). Cadastrado como "${id}".\nUse: neuron models use ${id}\nCtrl+C encerra o servidor.`);
+  console.log(`llama-server pronto em ${srv.base} (contexto configurado: ${ctx}). Cadastrado como "${id}".\nUse: neuroncode models use ${id}\nCtrl+C encerra o servidor.`);
   await new Promise<void>((resolve) => { srv.proc.on("exit", () => resolve()); process.once("SIGINT", () => srv.proc.kill()); });
   return 0;
 }

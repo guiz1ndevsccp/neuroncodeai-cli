@@ -10,20 +10,20 @@ export function projectCommand(args: ParsedArgs): number {
     switch (sub) {
       case "list": {
         const all = listProjects();
-        if (!all.length) { console.log("Nenhum projeto. Crie com: neuron project new <nome>"); return 0; }
+        if (!all.length) { console.log("Nenhum projeto. Crie com: neuroncode project new <nome>"); return 0; }
         for (const p of all) console.log(`${p === cfg.activeProject ? "*" : " "} ${p}`);
         return 0;
       }
       case "new": {
-        if (!name) { console.error("uso: neuron project new <nome>"); return 2; }
+        if (!name) { console.error("uso: neuroncode project new <nome>"); return 2; }
         const dir = createProject(name, PM_TEMPLATE);
-        console.log(`Projeto criado em ${dir}\n(contém NEURON.md e PROMPT_MASTER.md). Para trabalhar nele: neuron project use ${name}`);
+        console.log(`Projeto criado em ${dir}\n(contém NEURON.md e PROMPT_MASTER.md). Para trabalhar nele: neuroncode project use ${name}`);
         return 0;
       }
       case "use": {
-        if (!name) { console.error("uso: neuron project use <nome>"); return 2; }
+        if (!name) { console.error("uso: neuroncode project use <nome>"); return 2; }
         const real = findProject(name);
-        if (!real) { console.error(`projeto "${name}" não existe (veja: neuron project list)`); return 1; }
+        if (!real) { console.error(`projeto "${name}" não existe (veja: neuroncode project list)`); return 1; }
         saveConfig({ ...cfg, activeProject: real });
         console.log(`Projeto ativo: ${real} (o agente trabalha em ${projectPath(real)}). Use --cwd num chat para ignorar.`);
         return 0;

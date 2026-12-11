@@ -4,12 +4,12 @@ import { flagString, type ParsedArgs } from "../args.js";
 export async function mcpCommand(args: ParsedArgs): Promise<number> {
   const [, sub = "list", name, ...rest] = args.positionals;
   const m = new McpManager();
-  const need = (what: string): boolean => { if (!name) { console.error(`uso: neuron mcp ${sub} <servidor>${what}`); return false; } return true; };
+  const need = (what: string): boolean => { if (!name) { console.error(`uso: neuroncode mcp ${sub} <servidor>${what}`); return false; } return true; };
   try {
     switch (sub) {
       case "list": {
         const s = m.servers();
-        if (!Object.keys(s).length) { console.log("Nenhum servidor MCP. Adicione: neuron mcp add <nome> --command \"npx -y pacote\"  |  --url https://host/mcp"); return 0; }
+        if (!Object.keys(s).length) { console.log("Nenhum servidor MCP. Adicione: neuroncode mcp add <nome> --command \"npx -y pacote\"  |  --url https://host/mcp"); return 0; }
         for (const [n, c] of Object.entries(s)) console.log(`${c.enabled ? "on " : "off"} ${n.padEnd(16)} ${c.transport === "stdio" ? `stdio: ${c.command} ${(c.args ?? []).join(" ")}` : `http: ${c.url}`}  [autorizadas: ${c.allow.join(", ") || "nenhuma"}]`);
         return 0;
       }
@@ -22,7 +22,7 @@ export async function mcpCommand(args: ParsedArgs): Promise<number> {
       }
       case "remove": if (!need("")) return 2; console.log(m.remove(name!) ? "Removido." : "Não existe."); return 0;
       case "enable": case "disable": if (!need("")) return 2; m.setEnabled(name!, sub === "enable"); console.log("OK"); return 0;
-      case "allow": case "deny": if (!need(" <ferramenta...>") || rest.length === 0) { console.error(`uso: neuron mcp ${sub} <servidor> <ferramenta...>`); return 2; } (sub === "allow" ? m.allow : m.deny).call(m, name!, rest); console.log("OK"); return 0;
+      case "allow": case "deny": if (!need(" <ferramenta...>") || rest.length === 0) { console.error(`uso: neuroncode mcp ${sub} <servidor> <ferramenta...>`); return 2; } (sub === "allow" ? m.allow : m.deny).call(m, name!, rest); console.log("OK"); return 0;
       case "tools": {
         if (!need("")) return 2;
         const c = await m.connect(name!);

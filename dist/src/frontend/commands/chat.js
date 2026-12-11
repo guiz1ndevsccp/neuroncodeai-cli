@@ -13,6 +13,7 @@ import { flagString } from "../args.js";
 import { VERSION } from "../../version.js";
 import { ensureOllamaRunning } from "../../backend/inference/ollama/OllamaRuntime.js";
 import { listOllamaModels } from "../../backend/inference/ollama/OllamaAdapter.js";
+import { autoConfigureCloudModel } from "../../backend/inference/cloud/AutoCloud.js";
 import { ModelRegistry } from "../../backend/inference/runtime-manager/ModelRegistry.js";
 import { loadCatalog, selectStartupModel } from "../../backend/inference/runtime-manager/Catalog.js";
 import { detectRam } from "../../backend/core/HardwareProfile.js";
@@ -103,24 +104,43 @@ export async function chatCommand(args, mode = { print: false }) {
         if (rid !== undefined) {
             resumeId = Number(rid);
             if (!Number.isInteger(resumeId)) {
-                console.error("--resume exige o id da conversa (veja: neuron sessions)");
+                console.error("--resume exige o id da conversa (veja: neuroncode sessions)");
                 rl?.close();
                 return 2;
             }
         }
         // On normal startup, bring up an already installed local runtime invisibly.
         // Never download a runtime/model or silently consume network/disk space.
+        // Sem Ollama instalado o CLI segue com provedores de nuvem configurados (neuroncode apikeys).
         const cfg = loadConfig();
         const requested = flagString(args, "model") ?? cfg.defaultModel;
         const entry = requested ? new ModelRegistry().get(requested) : undefined;
-        if (!entry || entry.runtime !== "openai-compat") {
+        const usesLocalRuntime = !entry || entry.runtime === "ollama";
+        if (usesLocalRuntime) {
             await ensureOllamaRunning(cfg.ollamaHost);
+            const installed = await listOllamaModels(cfg.ollamaHost).catch(() => null);
             if (!requested) {
-                const installed = await listOllamaModels(cfg.ollamaHost);
-                const selected = selectStartupModel(loadCatalog(undefined, undefined, "all"), installed.map((x) => x.name), detectRam(), cfg.maxModelRamPercent, true);
-                if (selected) {
-                    cfg.defaultModel = selected;
+                if (installed && installed.length > 0) {
+                    const selected = selectStartupModel(loadCatalog(undefined, undefined, "all"), installed.map((x) => x.name), detectRam(), cfg.maxModelRamPercent, true);
+                    if (selected) {
+                        cfg.defaultModel = selected;
+                        saveConfig(cfg);
+                    }
+                }
+                else {
+                    const cloud = autoConfigureCloudModel();
+                    if (cloud) {
+                        cfg.defaultModel = cloud.id;
+                        saveConfig(cfg);
+                    }
+                }
+            }
+            else if (!installed && entry?.runtime === "ollama") {
+                const cloud = autoConfigureCloudModel();
+                if (cloud) {
+                    cfg.defaultModel = cloud.id;
                     saveConfig(cfg);
+                    ui.warn(`Ollama indisponível em ${cfg.ollamaHost}; usando modelo de nuvem ${cloud.id} (${cloud.providerId}).`);
                 }
             }
         }
@@ -151,7 +171,7 @@ export async function chatCommand(args, mode = { print: false }) {
             const stdin = await readStdin(s.profile.stdinMaxBytes);
             const prompt = mode.prompt ?? stdin;
             if (!prompt) {
-                console.error('uso: neuron -p "pedido"   (ou envie o pedido por stdin)');
+                console.error('uso: neuroncode -p "pedido"   (ou envie o pedido por stdin)');
                 return 2;
             }
             if (!addInitialFiles())
@@ -179,7 +199,7 @@ export async function chatCommand(args, mode = { print: false }) {
         if (!args.flags.has("no-update-check")) {
             void checkForUpdate({ repo: s.cfg.updateRepo, installed: VERSION, useCache: true }).then((u) => {
                 if (u && shouldNotify(u, loadState()))
-                    tui.note(`Atualização disponível: v${u.latest.version} (instalada v${VERSION}). Rode: neuron update`, "warn");
+                    tui.note(`Atualização disponível: v${u.latest.version} (instalada v${VERSION}). Rode: neuroncode update`, "warn");
             }).catch(() => undefined);
         }
         if (!addInitialFiles())

@@ -28,12 +28,12 @@ export function configCommand(args: ParsedArgs): number {
     return 0;
   }
   if (sub === "get") {
-    if (!key || !(key in cfg)) { console.error("uso: neuron config get <chave>"); return 2; }
+    if (!key || !(key in cfg)) { console.error("uso: neuroncode config get <chave>"); return 2; }
     console.log(String((cfg as unknown as Record<string, unknown>)[key]));
     return 0;
   }
   if (sub === "set") {
-    if (!key || rest.length === 0) { console.error("uso: neuron config set <chave> <valor>"); return 2; }
+    if (!key || rest.length === 0) { console.error("uso: neuroncode config set <chave> <valor>"); return 2; }
     try {
       saveConfig(setConfigValue(cfg, key, rest.join(" ")));
     } catch (e) {

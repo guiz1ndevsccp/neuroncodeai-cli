@@ -4,7 +4,7 @@ export async function mcpCommand(args) {
     const [, sub = "list", name, ...rest] = args.positionals;
     const m = new McpManager();
     const need = (what) => { if (!name) {
-        console.error(`uso: neuron mcp ${sub} <servidor>${what}`);
+        console.error(`uso: neuroncode mcp ${sub} <servidor>${what}`);
         return false;
     } return true; };
     try {
@@ -12,7 +12,7 @@ export async function mcpCommand(args) {
             case "list": {
                 const s = m.servers();
                 if (!Object.keys(s).length) {
-                    console.log("Nenhum servidor MCP. Adicione: neuron mcp add <nome> --command \"npx -y pacote\"  |  --url https://host/mcp");
+                    console.log("Nenhum servidor MCP. Adicione: neuroncode mcp add <nome> --command \"npx -y pacote\"  |  --url https://host/mcp");
                     return 0;
                 }
                 for (const [n, c] of Object.entries(s))
@@ -42,7 +42,7 @@ export async function mcpCommand(args) {
             case "allow":
             case "deny":
                 if (!need(" <ferramenta...>") || rest.length === 0) {
-                    console.error(`uso: neuron mcp ${sub} <servidor> <ferramenta...>`);
+                    console.error(`uso: neuroncode mcp ${sub} <servidor> <ferramenta...>`);
                     return 2;
                 }
                 (sub === "allow" ? m.allow : m.deny).call(m, name, rest);

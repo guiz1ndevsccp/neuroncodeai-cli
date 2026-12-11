@@ -6,6 +6,7 @@ import { loadConfig, saveConfig } from "../../backend/core/config.js";
 import { deleteOllamaModel, listOllamaModels, pullOllamaModel } from "../../backend/inference/ollama/OllamaAdapter.js";
 import { createAdapter } from "../../backend/inference/AdapterFactory.js";
 import { OpenAICompatAdapter } from "../../backend/inference/openai-compat/OpenAICompatAdapter.js";
+import { listAvailableCloudModels } from "../../backend/inference/cloud/CloudProviderAdapter.js";
 import { currentProfile, detectRam } from "../../backend/core/HardwareProfile.js";
 import { detectFamily, estimateQ4Bytes, loadCatalog, loadFamilies, maxContext, recommend, searchHuggingFace, verifyEntry } from "../../backend/inference/runtime-manager/Catalog.js";
 import { effectiveContext } from "../../backend/memory/context/ContextManager.js";
@@ -42,19 +43,25 @@ export async function modelsCommand(args) {
             seen.add(r.id);
             rows.push(`${r.id === cfg.defaultModel ? "*" : " "} ${r.id.padEnd(34)} openai-compat ${reg.resolve(r.id, cfg.ollamaHost).remote ? "remoto" : "local"} ${r.host} ${h.ok ? "(online)" : "(offline: " + h.detail + ")"}`);
         }
+        for (const r of reg.list().filter((m) => m.runtime === "cloud")) {
+            const h = await createAdapter(r, r.id, cfg.ollamaHost).healthCheck();
+            seen.add(r.id);
+            rows.push(`${r.id === cfg.defaultModel ? "*" : " "} ${r.id.padEnd(34)} cloud:${r.providerId} ${h.ok ? "(online)" : "(offline: " + h.detail + ")"}`);
+        }
         for (const r of reg.list())
             if (!seen.has(r.id) && !seen.has(r.id + ":latest"))
                 rows.push(`  ${r.id.padEnd(34)} registrado, mas não encontrado no runtime`);
-        console.log(rows.length ? rows.join("\n") : "Nenhum modelo. Instale com: neuron models install <nome>");
+        console.log(rows.length ? rows.join("\n") : "Nenhum modelo. Instale com: neuroncode models install <nome>");
         console.log(`(${reg.list().length}/${MAX_MODELS} cadastrados)`);
         return 0;
     }
     if (sub === "add") {
         if (!name) {
-            console.error("uso: neuron models add <modelo> [--host http://outra-maquina:11434]");
+            console.error("uso: neuroncode models add <modelo> [--host http://outra-maquina:11434] [--runtime ollama|openai-compat|cloud] [--provider <provedor>] [--model <modelo-no-provedor>] [--use]");
             return 2;
         }
-        if (flagString(args, "runtime") === "openai-compat") {
+        const runtime = flagString(args, "runtime") ?? "ollama";
+        if (runtime === "openai-compat") {
             if (!hostFlag) {
                 console.error("openai-compat exige --host http://servidor:porta");
                 return 2;
@@ -72,6 +79,31 @@ export async function modelsCommand(args) {
                 return 1;
             }
             console.log(`Cadastrado: ${name} (openai-compat, ${reg.resolve(name, cfg.ollamaHost).remote ? "remoto" : "local"}) em ${hostFlag}`);
+            if (args.flags.has("use")) {
+                saveConfig({ ...cfg, defaultModel: name });
+                console.log(`Modelo padrão: ${name}`);
+            }
+            return 0;
+        }
+        if (runtime === "cloud") {
+            const providerId = flagString(args, "provider");
+            if (!providerId) {
+                console.error("cloud exige --provider <provedor> (ex: openrouter, anthropic, google, etc.)");
+                return 2;
+            }
+            const modelInProvider = flagString(args, "model") ?? name;
+            try {
+                reg.add(name, null, "cloud", modelInProvider, providerId);
+            }
+            catch (e) {
+                console.error(e.message);
+                return 1;
+            }
+            console.log(`Cadastrado: ${name} (cloud:${providerId}/${modelInProvider})`);
+            if (args.flags.has("use")) {
+                saveConfig({ ...cfg, defaultModel: name });
+                console.log(`Modelo padrão: ${name}`);
+            }
             return 0;
         }
         const host = hostFlag ?? cfg.ollamaHost;
@@ -96,7 +128,7 @@ export async function modelsCommand(args) {
     }
     if (sub === "remove") {
         if (!name) {
-            console.error("uso: neuron models remove <modelo> [--purge --yes]");
+            console.error("uso: neuroncode models remove <modelo> [--purge --yes]");
             return 2;
         }
         const entry = reg.get(name);
@@ -126,7 +158,7 @@ export async function modelsCommand(args) {
     }
     if (sub === "install") {
         if (!name) {
-            console.error("uso: neuron models install <modelo> --yes");
+            console.error("uso: neuroncode models install <modelo> --yes");
             return 2;
         }
         const host = hostFlag ?? cfg.ollamaHost;
@@ -155,11 +187,21 @@ export async function modelsCommand(args) {
     }
     if (sub === "use") {
         if (!name) {
-            console.error("uso: neuron models use <modelo>");
+            console.error("uso: neuroncode models use <modelo>");
             return 2;
         }
         const entry = reg.get(name);
         if (entry?.runtime === "openai-compat") {
+            const h = await createAdapter(entry, name, cfg.ollamaHost).healthCheck();
+            if (!h.ok) {
+                console.error(h.detail);
+                return 1;
+            }
+            saveConfig({ ...cfg, defaultModel: name });
+            console.log(`Modelo padrão: ${name}`);
+            return 0;
+        }
+        if (entry?.runtime === "cloud") {
             const h = await createAdapter(entry, name, cfg.ollamaHost).healthCheck();
             if (!h.ok) {
                 console.error(h.detail);
@@ -176,7 +218,7 @@ export async function modelsCommand(args) {
             return 1;
         }
         if (!installed.some((m) => m.name === name || m.name === `${name}:latest`)) {
-            console.error(`"${name}" não está instalado. Veja: neuron models list`);
+            console.error(`"${name}" não está instalado. Veja: neuroncode models list`);
             return 1;
         }
         try {
@@ -190,7 +232,7 @@ export async function modelsCommand(args) {
     if (sub === "info") {
         const id = name ?? cfg.defaultModel;
         if (!id) {
-            console.error("uso: neuron models info <modelo> [--ctx N]");
+            console.error("uso: neuroncode models info <modelo> [--ctx N]");
             return 2;
         }
         const { host, remote } = reg.resolve(id, cfg.ollamaHost);
@@ -240,12 +282,12 @@ export async function modelsCommand(args) {
         }
         const { comfortable, tight } = recommend(loadCatalog(undefined, join(configDir(), "catalog-usuario.json"), "all"), ram, cfg.maxModelRamPercent);
         const gbRam = (ram / 1024 ** 3).toFixed(1);
-        const line = (m) => `  ${m.id.padEnd(34)} ${String(m.paramsTotalB).padStart(5)}B  ${m.category.slice(0, 3).join("/")}${m.reasoning && m.reasoning !== "none" ? "  [raciocínio]" : ""}\n      ${m.ollamaTag ? `neuron models install ${m.ollamaTag} --yes` : "sem tag Ollama: baixe o GGUF (neuron models search) e use neuron llama serve"}`;
+        const line = (m) => `  ${m.id.padEnd(34)} ${String(m.paramsTotalB).padStart(5)}B  ${m.category.slice(0, 3).join("/")}${m.reasoning && m.reasoning !== "none" ? "  [raciocínio]" : ""}\n      ${m.ollamaTag ? `neuroncode models install ${m.ollamaTag} --yes` : "sem tag Ollama: baixe o GGUF (neuroncode models search) e use neuroncode llama serve"}`;
         console.log(`Máquina: ${gbRam} GB de RAM (perfil ${detectRam() === ram ? "automático" : "simulado"}). Estimativa com pesos em Q4; sem GPU considerada.\n`);
         console.log(comfortable.length ? `Cabem confortavelmente (${comfortable.length}):\n${comfortable.map(line).join("\n")}` : "Nenhum modelo do catálogo cabe confortavelmente.");
         if (tight.length)
             console.log(`\nCabem apertado — feche outros programas (${tight.length}):\n${tight.map(line).join("\n")}`);
-        console.log("\nMais pesados exigem mais RAM/GPU ou outra máquina: neuron models add <nome> --host http://IP:11434");
+        console.log("\nMais pesados exigem mais RAM/GPU ou outra máquina: neuroncode models add <nome> --host http://IP:11434");
         return 0;
     }
     if (sub === "catalog") {
@@ -303,13 +345,13 @@ export async function modelsCommand(args) {
             }
             console.log(`${m.id}${verified[m.id] ? (verified[m.id].ok ? "  [verificado]" : "  [divergências na verificação]") : ""}\n    ${p} | ctx ${ctx} | ${m.license ?? "licença ?"} | ${m.reasoning && m.reasoning !== "none" ? `raciocínio ${m.reasoning}` : "sem modo de raciocínio dedicado"} | ${m.ollamaTag ? "ollama: " + m.ollamaTag : "sem tag ollama"}\n    ${fit}${m.note ? "\n    nota: " + m.note : ""}`);
         }
-        console.log(`\n${cat.length} modelo(s). Metadados de referência: rode \`neuron models catalog verify\` (confere no Hugging Face) e \`neuron models info\` após instalar. Estimativas de memória são aproximadas.`);
+        console.log(`\n${cat.length} modelo(s). Metadados de referência: rode \`neuroncode models catalog verify\` (confere no Hugging Face) e \`neuroncode models info\` após instalar. Estimativas de memória são aproximadas.`);
         return 0;
     }
     if (sub === "search") {
         const q = args.positionals.slice(2).join(" ");
         if (!q) {
-            console.error("uso: neuron models search <termo>");
+            console.error("uso: neuroncode models search <termo>");
             return 2;
         }
         try {
@@ -320,7 +362,7 @@ export async function modelsCommand(args) {
             }
             for (const m of r)
                 console.log(`${m.id.padEnd(60)} ↓${m.downloads ?? "?"} ♥${m.likes ?? "?"}`);
-            console.log("\nResultados do Hugging Face (GGUF). Baixe o arquivo e use: neuron llama serve <arquivo.gguf>");
+            console.log("\nResultados do Hugging Face (GGUF). Baixe o arquivo e use: neuroncode llama serve <arquivo.gguf>");
             return 0;
         }
         catch (e) {
@@ -328,7 +370,21 @@ export async function modelsCommand(args) {
             return 1;
         }
     }
-    console.error(`subcomando desconhecido: models ${sub} (disponíveis: list recommend add remove install use info catalog [verify] search)`);
+    if (sub === "cloud") {
+        const cloudModels = listAvailableCloudModels();
+        if (!cloudModels.length) {
+            console.log("Nenhum modelo de nuvem disponível. Configure API keys primeiro:");
+            console.log("  neuroncode apikeys providers  # lista provedores");
+            console.log("  neuroncode apikeys add <provedor> <api-key>  # adiciona key");
+            return 0;
+        }
+        console.log("Modelos de nuvem disponíveis (configure com: neuroncode models add <nome> --runtime cloud --provider <provedor> --model <modelo>):\n");
+        for (const m of cloudModels) {
+            console.log(`  ${m.provider.padEnd(16)} ${m.model.padEnd(50)} ${m.name}`);
+        }
+        return 0;
+    }
+    console.error(`subcomando desconhecido: models ${sub} (disponíveis: list recommend add remove install use info catalog [verify] search cloud)`);
     return 2;
 }
 //# sourceMappingURL=models.js.map
