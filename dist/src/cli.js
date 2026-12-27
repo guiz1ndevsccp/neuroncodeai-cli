@@ -21,6 +21,7 @@ import { whereCommand } from "./frontend/commands/where.js";
 import { statsCommand } from "./frontend/commands/stats.js";
 import { hardwareCommand } from "./frontend/commands/hardware.js";
 import { runtimeCommand } from "./frontend/commands/runtime.js";
+import { artifactsCommand, pluginsCommand, skillsCommand } from "./frontend/commands/extensions.js";
 import { currentProfile } from "./backend/core/HardwareProfile.js";
 import { loadConfig } from "./backend/core/config.js";
 import { CREATOR, detectColor, renderBanner } from "./frontend/terminal/Branding.js";
@@ -46,11 +47,15 @@ COMANDOS
   models [list|recommend|catalog|add|install|use|info|remove|search]   agents   agent
   history|sessions   stats   config   project   tools   memory   pm   mcp   llama   adapters   train
   update|upgrade   doctor   where   init   about   completion   version   help
-  hardware [show|set|reset]   runtime [status|start]   train setup|doctor|lora|...
+  hardware [show|set|reset]   runtime [status|start|install|remove]   train setup|doctor|lora|...
   apikeys [list|add|remove|test|providers]   gerencia chaves de API de provedores de IA
+  ollama [status|start]   Ollama é opcional (sem ele: API keys ou o motor local embutido)
+  skills [list|show|use|new]   plugins [list|enable|disable|new]   mcp presets|add-preset <id>
+  artifacts [types|list|new <tipo> <título>]   artifacts por tipo de tarefa (programação, longa, engenharia reversa...)
+  chat/run: --task <tipo> [--task-title "..."]   --skill <id,id>
 Na sessão: /help lista os comandos de barra (/model /agent /plan /build /compact /undo /diff /status /cost ...).
 `;
-const KNOWN = ["chat", "run", "exec", "models", "model", "config", "llama", "mcp", "agents", "agent", "history", "sessions", "ls", "stats", "project", "tools", "memory", "pm", "prompt-master", "where", "adapters", "train", "update", "upgrade", "init", "completion", "doctor", "about", "version", "help", "hardware", "runtime", "apikeys"];
+const KNOWN = ["chat", "run", "exec", "models", "model", "config", "llama", "mcp", "agents", "agent", "history", "sessions", "ls", "stats", "project", "tools", "memory", "pm", "prompt-master", "where", "adapters", "train", "update", "upgrade", "init", "completion", "doctor", "about", "version", "help", "hardware", "runtime", "apikeys", "ollama", "skills", "plugins", "artifacts", "tarefas"];
 function lev(a, b) {
     const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
     for (let j = 1; j <= b.length; j++)
@@ -101,6 +106,16 @@ export async function main() {
         case "stats": return statsCommand(args);
         case "hardware": return hardwareCommand(args);
         case "runtime": return runtimeCommand(args);
+        case "skills":
+        case "skill": return skillsCommand(args);
+        case "plugins":
+        case "plugin": return pluginsCommand(args);
+        case "artifacts":
+        case "artifact":
+        case "artefatos":
+        case "tarefas":
+        case "tasks": return artifactsCommand(args);
+        case "ollama": return runtimeCommand(sub("runtime", rest.length ? rest : ["status"]));
         case "project": return projectCommand(args);
         case "tools": return toolsCommand(args);
         case "memory": return memoryCommand(args);

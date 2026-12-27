@@ -9,6 +9,10 @@ import { assessCompatibility } from "../../backend/inference/runtime-manager/Com
 import { ContextManager, effectiveContext } from "../../backend/memory/context/ContextManager.js";
 import { AgentEngine } from "../../backend/core/AgentEngine.js";
 import { ToolExecutor } from "../../backend/core/ToolExecutor.js";
+import { effectiveRamPercent } from "../../backend/core/MemoryPlan.js";
+import { allSkills, findSkill, skillsPrompt } from "../../backend/extensions/Skills.js";
+import { allPlugins, enabledPlugins, pluginOwnSkills } from "../../backend/extensions/Plugins.js";
+import { detectTaskType, findTaskType, listTasks, resumeTask, startTask, taskPrompt } from "../../backend/extensions/Tasks.js";
 import { composeSystem } from "../../backend/core/PromptComposer.js";
 import { AGENTS, routeAgent } from "../../backend/agents/definitions.js";
 import { runFullPower } from "../../backend/agents/FullPowerAgent.js";
@@ -71,6 +75,12 @@ export class Session {
     turnTools = [];
     insertLog;
     appendSystem = "";
+    /** Tarefa em andamento (artifacts em artefatos/<tarefa>/). */
+    task = null;
+    /** Skills ativadas só nesta sessão (--skill / /skill use). */
+    sessionSkills = [];
+    turnText = "";
+    tipped = new Set();
     args;
     ask = null;
     busyNow = false;
@@ -145,7 +155,7 @@ export class Session {
             contextTokens: this.ctx.effectiveTokens,
             numThreads: this.cfg.ollamaThreads,
             makeContext: (summarize) => new ContextManager({ effectiveTokens: this.ctx.effectiveTokens, reserveOutput: Math.min(1024, Math.floor(this.ctx.effectiveTokens / 4)), summarize }),
-            composeSystem: (a) => composeSystem(a, this.cfg, this.root, { promptMaster: pmPromptSection(this.pm), append: this.appendSystem }),
+            composeSystem: (a) => composeSystem(a, this.cfg, this.root, { promptMaster: pmPromptSection(this.pm), append: this.appendSystem, task: taskPrompt(this.task), skills: this.skillsSection() }),
             validateAnswer: (t) => checkAnswer(this.pm.rules, t),
             beforeStep: (u) => {
                 if (this.cfg.dailyTokenLimit <= 0)
@@ -164,6 +174,25 @@ export class Session {
         if (init.resumeId !== undefined)
             this.resume(init.resumeId);
         this.refreshPm();
+        // --skill a,b (só nesta sessão) e --task <tipo> [--task-title "..."] (cria os artifacts em artefatos/)
+        for (const id of (flagString(args, "skill") ?? "").split(",").map((x) => x.trim()).filter(Boolean)) {
+            try {
+                this.useSkill(id);
+            }
+            catch (e) {
+                throw new SessionUsageError(e.message);
+            }
+        }
+        const taskFlag = flagString(args, "task");
+        if (taskFlag) {
+            try {
+                const r = this.beginTask(taskFlag, flagString(args, "task-title") ?? "");
+                ui.info(`tarefa "${r.task.title}" (${r.task.typeId}): ${r.created.length ? `artefatos criados em ${r.task.dir}/` : "artefatos já existiam"}`);
+            }
+            catch (e) {
+                throw new SessionUsageError(e.message);
+            }
+        }
     }
     stopSpin() { if (this.busyNow) {
         this.busyNow = false;
@@ -184,7 +213,7 @@ export class Session {
         const r = registry.resolve(modelId, this.cfg.ollamaHost);
         if (!r.remote) {
             const known = loadCatalog(undefined, undefined, "all").find((m) => m.id === modelId || m.ollamaTag === modelId);
-            if (known?.paramsTotalB !== null && known?.paramsTotalB !== undefined && fitForRam(known.paramsTotalB, detectRam(), this.cfg.maxModelRamPercent) === "no") {
+            if (known?.paramsTotalB !== null && known?.paramsTotalB !== undefined && fitForRam(known.paramsTotalB, detectRam(), effectiveRamPercent(this.cfg.maxModelRamPercent)) === "no") {
                 throw new Error(`modelo ${modelId} bloqueado pelo perfil de memória: os pesos e o runtime não cabem com segurança em ${this.profile.ramGB} GB de RAM. Use neuroncode models recommend ou escolha um host remoto.`);
             }
         }
@@ -305,8 +334,11 @@ export class Session {
         const mentions = extractMentions(text, inside);
         if (mentions.length)
             this.addFiles(mentions);
-        const agent = this.fullPower ? AGENTS["full-power"] : this.agentMode === "auto" ? routeAgent(text) : AGENTS[this.agentMode];
+        this.turnText = text;
+        const taskAgent = this.task ? findTaskType(this.task.typeId)?.agent : undefined;
+        const agent = this.fullPower ? AGENTS["full-power"] : this.agentMode === "auto" ? (taskAgent && taskAgent !== "auto" && AGENTS[taskAgent] ? AGENTS[taskAgent] : routeAgent(text)) : AGENTS[this.agentMode];
         this.engine.setAgent(agent);
+        this.suggestTask(text);
         this.conversationId ??= this.store.createConversation(text, this.modelId);
         this.transcript ??= new TranscriptWriter(this.conversationId, text, this.modelId, this.projectName);
         this.turnTools.length = 0;
@@ -379,6 +411,55 @@ export class Session {
         saveConfig({ ...loadConfig(), language });
         this.cfg.language = language;
         this.engine.setAgent(this.engine.agentDef);
+    }
+    /** Skills (índice + texto das ativas) para o prompt deste turno, dentro do orçamento do perfil. */
+    skillsSection() {
+        const lite = this.profile.name === "lite";
+        const plugins = enabledPlugins(lite);
+        const pool = new Set(plugins.flatMap((p) => p.skills));
+        const user = allSkills().filter((s) => s.source === "usuario").map((s) => s.id);
+        const all = [...allSkills(), ...pluginOwnSkills(plugins)];
+        const taskSkills = this.task ? findTaskType(this.task.typeId)?.skills ?? [] : [];
+        const always = plugins.flatMap((p) => p.always ?? []);
+        return skillsPrompt({
+            text: this.turnText, lite, budgetChars: lite ? 1200 : this.profile.name === "pro" ? 4000 : 2400, maxAuto: lite ? 1 : 2,
+            extraActive: [...always, ...taskSkills, ...this.sessionSkills], matchPool: [...pool, ...user, ...all.filter((s) => !allSkills().includes(s)).map((s) => s.id)],
+        }, all);
+    }
+    /** Começa (ou continua) uma tarefa: cria os artifacts do tipo em artefatos/<tarefa>/ sem sobrescrever o que já existe. */
+    beginTask(type, title) {
+        const t = findTaskType(type);
+        if (!t)
+            throw new Error(`tipo de tarefa desconhecido: ${type} (veja: /tarefa lista)`);
+        const r = startTask(this.root, t, title.trim() || t.name);
+        this.task = r.task;
+        this.engine.setAgent(this.engine.agentDef);
+        return r;
+    }
+    continueTask(ref) {
+        const t = resumeTask(this.root, ref);
+        if (!t)
+            throw new Error(`tarefa não encontrada: ${ref} (veja: /tarefa lista)`);
+        this.task = t;
+        this.engine.setAgent(this.engine.agentDef);
+        return t;
+    }
+    endTask() { this.task = null; this.engine.setAgent(this.engine.agentDef); }
+    listTasks() { return listTasks(this.root); }
+    useSkill(id) { const s = findSkill(id); if (!s)
+        throw new Error(`skill desconhecida: ${id} (veja: /skill)`); if (!this.sessionSkills.includes(s.id))
+        this.sessionSkills.push(s.id); this.engine.setAgent(this.engine.agentDef); return s.name; }
+    dropSkill(id) { const s = findSkill(id); this.sessionSkills = this.sessionSkills.filter((x) => x !== (s?.id ?? id)); this.engine.setAgent(this.engine.agentDef); }
+    pluginsList() { return allPlugins().map((p) => p.id).join(", "); }
+    /** Dica única por tipo: o pedido parece de um tipo com artifacts e nenhuma tarefa foi iniciada. Não cria arquivo nenhum. */
+    suggestTask(text) {
+        if (this.task || this.tipped.size >= 2)
+            return;
+        const t = detectTaskType(text);
+        if (!t || !t.artifacts.length || this.tipped.has(t.id))
+            return;
+        this.tipped.add(t.id);
+        this.ui.info(`dica: isto parece "${t.name}". /tarefa ${t.id} <título> cria os artefatos (${t.artifacts.map((a) => a.file).join(", ")}) e o agente os mantém atualizados.`);
     }
     setAgent(id) { if (id !== "auto" && !AGENTS[id])
         throw new Error(`agente desconhecido: ${id}`); this.agentMode = id; this.fullPower = false; }

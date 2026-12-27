@@ -38,6 +38,14 @@ export class ModelRegistry {
     return entry;
   }
 
+  /** Cria ou atualiza o endereço de um modelo (o motor embutido muda de porta a cada início). */
+  upsert(id: string, host: string, runtime: Runtime = "openai-compat"): RegisteredModel {
+    const models = this.list();
+    const entry: RegisteredModel = { id, runtime, host: host.replace(/\/+$/, ""), addedAt: models.find((m) => m.id === id)?.addedAt ?? new Date().toISOString() };
+    this.save([...models.filter((m) => m.id !== id), entry]);
+    return entry;
+  }
+
   remove(id: string): boolean {
     const models = this.list();
     const next = models.filter((m) => m.id !== id);

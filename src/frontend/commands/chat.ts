@@ -12,12 +12,7 @@ import { CREATOR, detectColor, promptPrefix, renderBanner, statusLine, type Colo
 import { theme as paint } from "../terminal/TerminalTheme.js";
 import { flagString, type ParsedArgs } from "../args.js";
 import { VERSION } from "../../version.js";
-import { ensureOllamaRunning } from "../../backend/inference/ollama/OllamaRuntime.js";
-import { listOllamaModels } from "../../backend/inference/ollama/OllamaAdapter.js";
-import { autoConfigureCloudModel } from "../../backend/inference/cloud/AutoCloud.js";
-import { ModelRegistry } from "../../backend/inference/runtime-manager/ModelRegistry.js";
-import { loadCatalog, selectStartupModel } from "../../backend/inference/runtime-manager/Catalog.js";
-import { detectRam } from "../../backend/core/HardwareProfile.js";
+import { prepareBackend } from "../../backend/inference/Bootstrap.js";
 
 export interface ChatMode {
   /** print = não interativo, só a resposta final em stdout (como `claude -p`, `codex exec`, `opencode run`). */
@@ -67,7 +62,14 @@ async function readStdin(limit: number): Promise<string | undefined> {
   return s.trim() ? s : undefined;
 }
 
+/** Servidor local embutido iniciado por esta execução (encerrado no fim, qualquer que seja o caminho de saída). */
+let stopBackend: () => void = () => {};
+
 export async function chatCommand(args: ParsedArgs, mode: ChatMode = { print: false }): Promise<number> {
+  try { return await runChat(args, mode); } finally { stopBackend(); stopBackend = () => {}; }
+}
+
+async function runChat(args: ParsedArgs, mode: ChatMode): Promise<number> {
   const print = mode.print;
   const verbose = args.flags.has("verbose");
   const ascii = process.env["NEURON_ASCII"] === "1" || process.env["TERM"] === "dumb";
@@ -92,40 +94,14 @@ export async function chatCommand(args: ParsedArgs, mode: ChatMode = { print: fa
     const rid = flagString(args, "resume");
     if (rid !== undefined) { resumeId = Number(rid); if (!Number.isInteger(resumeId)) { console.error("--resume exige o id da conversa (veja: neuroncode sessions)"); rl?.close(); return 2; } }
 
-    // On normal startup, bring up an already installed local runtime invisibly.
-    // Never download a runtime/model or silently consume network/disk space.
-    // Sem Ollama instalado o CLI segue com provedores de nuvem configurados (neuroncode apikeys).
+    // Escolhe a inferência sozinho: Ollama (mesmo fora do PATH) → API key → motor local embutido (baixa na 1ª vez).
+    // Nada de instalar programa nem abrir outro terminal; o progresso vai para stderr para não sujar o modo -p.
     const cfg = loadConfig();
-    const requested = flagString(args, "model") ?? cfg.defaultModel;
-    const entry = requested ? new ModelRegistry().get(requested) : undefined;
-    const usesLocalRuntime = !entry || entry.runtime === "ollama";
-    if (usesLocalRuntime) {
-      await ensureOllamaRunning(cfg.ollamaHost);
-      const installed = await listOllamaModels(cfg.ollamaHost).catch(() => null);
-      if (!requested) {
-        if (installed && installed.length > 0) {
-          const selected = selectStartupModel(loadCatalog(undefined, undefined, "all"), installed.map((x) => x.name), detectRam(), cfg.maxModelRamPercent, true);
-          if (selected) {
-            cfg.defaultModel = selected;
-            saveConfig(cfg);
-          }
-        } else {
-          const cloud = autoConfigureCloudModel();
-          if (cloud) {
-            cfg.defaultModel = cloud.id;
-            saveConfig(cfg);
-          }
-        }
-      } else if (!installed && entry?.runtime === "ollama") {
-        const cloud = autoConfigureCloudModel();
-        if (cloud) {
-          cfg.defaultModel = cloud.id;
-          saveConfig(cfg);
-          ui.warn(`Ollama indisponível em ${cfg.ollamaHost}; usando modelo de nuvem ${cloud.id} (${cloud.providerId}).`);
-        }
-      }
-    }
-    session = await Session.create({ args, ui, ask, ...(resumeId !== undefined && { resumeId }) });
+    const requested = flagString(args, "model") ?? cfg.defaultModel ?? undefined;
+    const profile = currentProfile(cfg.profile);
+    const backend = await prepareBackend({ cfg, requested, log: (m) => console.error(m), ctx: cfg.contextTokens > 0 ? cfg.contextTokens : profile.contextTokens });
+    stopBackend = backend.cleanup;
+    session = await Session.create({ args, ui, ask, ...(backend.modelId !== undefined && flagString(args, "model") === undefined && { modelId: backend.modelId }), ...(resumeId !== undefined && { resumeId }) });
     if (args.flags.has("continue") && resumeId === undefined) {
       const last = session.store.list()[0];
       if (!last) { console.error("Nenhuma conversa anterior para continuar."); await session.close(); rl?.close(); return 1; }
@@ -134,6 +110,7 @@ export async function chatCommand(args: ParsedArgs, mode: ChatMode = { print: fa
   } catch (e) {
     console.error((e as Error).message);
     rl?.close();
+    stopBackend();
     return e instanceof SessionUsageError ? 2 : 1;
   }
   const s = session;
@@ -166,7 +143,7 @@ export async function chatCommand(args: ParsedArgs, mode: ChatMode = { print: fa
     tui.attach(s);
     if (!args.flags.has("no-update-check")) {
       void checkForUpdate({ repo: s.cfg.updateRepo, installed: VERSION, useCache: true }).then((u) => {
-        if (u && shouldNotify(u, loadState())) tui.note(`Atualização disponível: v${u.latest!.version} (instalada v${VERSION}). Rode: neuroncode update`, "warn");
+        if (u && shouldNotify(u, loadState())) tui.note(`Atualização disponível: v${u.latest!.version} (instalada v${VERSION}). Opcional, para melhor desempenho: neuroncode update`, "warn");
       }).catch(() => undefined);
     }
     if (!addInitialFiles()) tui.note("Alguns anexos de --file não puderam ser carregados.", "warn");

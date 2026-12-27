@@ -1,4 +1,7 @@
 export const AI_PROVIDERS = [
+    { id: "opencode", name: "OpenCode Zen", baseUrl: "https://opencode.ai/zen/v1", apiKeyEnv: "OPENCODE_API_KEY", modelsEndpoint: "/models", chatEndpoint: "/chat/completions", description: "Gateway de modelos do OpenCode", website: "https://opencode.ai", supportsStreaming: true, supportsTools: true, supportsVision: false, defaultModels: [] },
+    { id: "freeapi", name: "FreeAPI", baseUrl: "", apiKeyEnv: "FREEAPI_API_KEY", modelsEndpoint: "/models", chatEndpoint: "/chat/completions", description: "Endpoint compatível com OpenAI; informe --url", website: "", supportsStreaming: true, supportsTools: true, supportsVision: false, defaultModels: [] },
+    { id: "custom", name: "Personalizado", baseUrl: "", apiKeyEnv: "CUSTOM_API_KEY", modelsEndpoint: "/models", chatEndpoint: "/chat/completions", description: "Qualquer endpoint compatível com OpenAI; informe --url", website: "", supportsStreaming: true, supportsTools: true, supportsVision: false, defaultModels: [] },
     {
         id: "openrouter",
         name: "OpenRouter",
@@ -600,7 +603,10 @@ export const AI_PROVIDERS = [
         pricing: { input: 0.8, output: 0.8, currency: "USD" }
     }
 ];
-export function getProvider(id) {
+export const PROVIDER_ALIASES = { grok: "xai", gemini: "google", claude: "anthropic" };
+export const canonicalProvider = (id) => PROVIDER_ALIASES[id.toLowerCase()] ?? id.toLowerCase();
+export function getProvider(raw) {
+    const id = canonicalProvider(raw);
     return AI_PROVIDERS.find(p => p.id === id);
 }
 export function getProviderByEnv(env) {

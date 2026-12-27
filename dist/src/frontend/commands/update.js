@@ -70,6 +70,6 @@ export async function updateCommand(args) {
         console.error("--source deve ser npm ou github");
         return 2;
     }
-    return (await applyChoice(choice, target, srcFlag === "github" ? { kind: "github", repo: cfg.updateRepo } : { kind: "npm" })).code;
+    return (await applyChoice(choice, target, srcFlag === "github" || (!srcFlag && r.latest?.url.includes("github.com")) ? { kind: "github", repo: cfg.updateRepo } : { kind: "npm" })).code;
 }
 //# sourceMappingURL=update.js.map

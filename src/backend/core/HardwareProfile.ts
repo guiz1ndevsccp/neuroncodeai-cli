@@ -22,9 +22,9 @@ export interface Profile {
 const GiB = 1024 ** 3, MiB = 1024 ** 2;
 const PROFILES: Record<ProfileName, Omit<Profile, "ramGB">> = {
   // < 6 GiB (inclui máquinas de 4 GB): tudo limitado para o CLI usar poucas dezenas de MB.
-  lite: { name: "lite", contextTokens: 4096, maxResultChars: 8_000, maxReadBytes: 64 * 1024, wsIndexFiles: 800, wsIndexFileBytes: 100 * 1024, maxSteps: 8, fixCycles: 1, sqliteCacheKb: 2048, zip: { maxEntries: 200, maxEntryBytes: 5 * MiB, maxTotalBytes: 20 * MiB, maxRatio: 100 }, attachMaxBytes: 20 * MiB, stdinMaxBytes: 256 * 1024 },
-  standard: { name: "standard", contextTokens: 8192, maxResultChars: 16_000, maxReadBytes: 256 * 1024, wsIndexFiles: 3000, wsIndexFileBytes: 200 * 1024, maxSteps: 12, fixCycles: 2, sqliteCacheKb: 8192, zip: { maxEntries: 500, maxEntryBytes: 10 * MiB, maxTotalBytes: 50 * MiB, maxRatio: 100 }, attachMaxBytes: 50 * MiB, stdinMaxBytes: 1024 * 1024 },
-  pro: { name: "pro", contextTokens: 16384, maxResultChars: 32_000, maxReadBytes: 512 * 1024, wsIndexFiles: 5000, wsIndexFileBytes: 400 * 1024, maxSteps: 20, fixCycles: 3, sqliteCacheKb: 16384, zip: { maxEntries: 1000, maxEntryBytes: 20 * MiB, maxTotalBytes: 100 * MiB, maxRatio: 100 }, attachMaxBytes: 100 * MiB, stdinMaxBytes: 2 * 1024 * 1024 },
+  lite: { name: "lite", contextTokens: 3072, maxResultChars: 8_000, maxReadBytes: 64 * 1024, wsIndexFiles: 800, wsIndexFileBytes: 100 * 1024, maxSteps: 8, fixCycles: 1, sqliteCacheKb: 2048, zip: { maxEntries: 200, maxEntryBytes: 5 * MiB, maxTotalBytes: 20 * MiB, maxRatio: 100 }, attachMaxBytes: 20 * MiB, stdinMaxBytes: 256 * 1024 },
+  standard: { name: "standard", contextTokens: 6144, maxResultChars: 16_000, maxReadBytes: 256 * 1024, wsIndexFiles: 3000, wsIndexFileBytes: 200 * 1024, maxSteps: 12, fixCycles: 2, sqliteCacheKb: 8192, zip: { maxEntries: 500, maxEntryBytes: 10 * MiB, maxTotalBytes: 50 * MiB, maxRatio: 100 }, attachMaxBytes: 50 * MiB, stdinMaxBytes: 1024 * 1024 },
+  pro: { name: "pro", contextTokens: 12288, maxResultChars: 32_000, maxReadBytes: 512 * 1024, wsIndexFiles: 5000, wsIndexFileBytes: 400 * 1024, maxSteps: 20, fixCycles: 3, sqliteCacheKb: 16384, zip: { maxEntries: 1000, maxEntryBytes: 20 * MiB, maxTotalBytes: 100 * MiB, maxRatio: 100 }, attachMaxBytes: 100 * MiB, stdinMaxBytes: 2 * 1024 * 1024 },
 };
 
 export function profileNameFor(ramBytes: number): ProfileName {

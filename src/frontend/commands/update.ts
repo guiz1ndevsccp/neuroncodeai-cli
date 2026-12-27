@@ -43,5 +43,5 @@ export async function updateCommand(args: ParsedArgs): Promise<number> {
   }
   const srcFlag = flagString(args, "source") ?? "npm";
   if (srcFlag !== "npm" && srcFlag !== "github") { console.error("--source deve ser npm ou github"); return 2; }
-  return (await applyChoice(choice, target, srcFlag === "github" ? { kind: "github", repo: cfg.updateRepo } : { kind: "npm" })).code;
+  return (await applyChoice(choice, target, srcFlag === "github" || (!srcFlag && r.latest?.url.includes("github.com")) ? { kind: "github", repo: cfg.updateRepo } : { kind: "npm" })).code;
 }

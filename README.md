@@ -29,6 +29,13 @@ Documentação: [instalação](docs/INSTALL.md) · [uso e comandos](docs/USAGE.m
 ## Interface e idioma
 A interface interativa usa fundo preto, logo azul e um céu estrelado com constelações. Dentro da sessão, use `/language` para ver os idiomas disponíveis ou, por exemplo, `/language en` para mudar o idioma das respostas. Português brasileiro é o padrão; a escolha fica salva para as próximas sessões.
 
+## Sem Ollama, pouca RAM, skills e artifacts
+
+- **Sem Ollama**: rode só `neuroncode`. Se não houver Ollama (nem no PATH, nem nos locais de instalação), ele usa sua API key (`neuroncode apikeys`) ou baixa sozinho o motor local embutido (llama.cpp + Qwen3 quantizado) na primeira vez. `neuroncode runtime` mostra o estado de tudo.
+- **PCs de 4 GB e 8 GB**: o plano de RAM é automático (contexto, threads, descarregar o modelo parado, KV cache q8_0). Veja com `neuroncode hardware`; ajuste com `neuroncode hardware set ram-percent <auto|30..80>`.
+- **Artifacts por tarefa**: `/tarefa <tipo> <título>` (ou `neuroncode --task <tipo>`). Tipos: basica, programacao, depuracao, longa, engenharia-reversa, analise, llm-ml, documentacao, seguranca.
+- **Skills**: `neuroncode skills` · crie as suas com `neuroncode skills new <id>`. **Plugins**: `neuroncode plugins`. **MCP prontos**: `neuroncode mcp presets`.
+
 ## Desenvolvimento
     npm install && npm test        # compila + testes unitários (Node)
     npm start                      # abre a interface TUI interativa
@@ -50,3 +57,13 @@ A interface interativa usa fundo preto, logo azul e um céu estrelado com conste
 
 ## Licença
 Este projeto é distribuído sob a licença [MIT](LICENSE).
+
+## Modelos locais e chaves (2.0.0)
+
+```
+neuroncode runtime catalog
+neuroncode --model local:qwen3-4b
+neuroncode --model local:hf:dono/repositorio:Q4_K_M
+NEURON_NEW_KEY=... neuroncode apikeys add opencode
+neuroncode apikeys add freeapi <chave> --url https://...
+```

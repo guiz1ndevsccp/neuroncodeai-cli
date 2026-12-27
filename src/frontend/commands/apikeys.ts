@@ -1,9 +1,10 @@
 import { flagString, type ParsedArgs } from "../args.js";
 import { loadApiKeys, saveApiKeys, setApiKey, removeApiKey, testApiKey, listApiKeys, getActiveProviders } from "../../backend/storage/ApiKeys.js";
-import { AI_PROVIDERS, getProvider } from "../../backend/inference/providers/providers.js";
+import { AI_PROVIDERS, getProvider, canonicalProvider } from "../../backend/inference/providers/providers.js";
 
 export async function apikeysCommand(args: ParsedArgs): Promise<number> {
-  const [, sub = "list", providerId] = args.positionals;
+  const [, sub = "list", rawId] = args.positionals;
+  const providerId = rawId ? canonicalProvider(rawId) : undefined;
 
   if (sub === "list") {
     const keys = listApiKeys();
@@ -48,13 +49,16 @@ export async function apikeysCommand(args: ParsedArgs): Promise<number> {
 
   if (sub === "add") {
     if (!providerId) { console.error("uso: neuroncode apikeys add <provedor> <api-key> [--url <base-url>]"); return 2; }
-    const apiKey = args.positionals[3];
+    // Sem a chave no comando, lê de NEURON_NEW_KEY para não ficar no histórico do shell.
+    const apiKey = args.positionals[3] ?? process.env["NEURON_NEW_KEY"];
     if (!apiKey) { console.error("uso: neuroncode apikeys add <provedor> <api-key> [--url <base-url>]"); return 2; }
     
     const provider = getProvider(providerId);
     if (!provider) { console.error(`Provedor "${providerId}" não encontrado. Use: neuroncode apikeys providers`); return 1; }
     
     const baseUrl = flagString(args, "url");
+    if (!provider.baseUrl && !baseUrl) { console.error(`${provider.name} exige --url <base-url>`); return 2; }
+    if (baseUrl && !/^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)([:/]|$))/.test(baseUrl)) { console.error("por segurança, --url deve ser https (http só em localhost)"); return 2; }
     setApiKey(providerId, apiKey, baseUrl);
     console.log(`API key para ${provider.name} salva com sucesso.`);
     return 0;

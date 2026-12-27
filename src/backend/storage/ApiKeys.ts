@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 import { configDir } from "./Paths.js";
 import { AI_PROVIDERS, providerAuthHeaders } from "../inference/providers/providers.js";
@@ -32,7 +32,8 @@ export function loadApiKeys(): StoredApiKey[] {
 export function saveApiKeys(keys: StoredApiKey[]): void {
   mkdirSync(configDir(), { recursive: true });
   const tmp = apiKeysPath() + ".tmp";
-  writeFileSync(tmp, JSON.stringify(keys, null, 2));
+  writeFileSync(tmp, JSON.stringify(keys, null, 2), { mode: 0o600 });
+  chmodSync(tmp, 0o600);
   renameSync(tmp, apiKeysPath());
 }
 

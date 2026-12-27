@@ -1,6 +1,17 @@
 # Changelog
 
+## 2.0.0
+- Catálogo local ampliado (`neuroncode runtime catalog`) e suporte a `local:hf:dono/repo`, com verificação SHA-256.
+- Provedores OpenCode, FreeAPI e personalizado; apelidos grok/gemini/claude; chaves com permissão 0600.
+- Tema de Ano Novo 2027.
+- Aviso opcional de atualização e atualização via GitHub Releases.
+
 ## Unreleased
+- **Funciona sem Ollama e sem ele no PATH**: o `neuroncode` não mostra mais `spawn ollama ENOENT`. Ordem automática: Ollama (rodando ou instalado, mesmo fora do PATH) → API key cadastrada → motor local embutido (baixa o llama.cpp oficial e um Qwen3 quantizado na primeira vez, escolhido pela RAM; depois funciona offline). Nada de instalar programa nem abrir outro terminal. Desligue o download automático com `neuroncode config set autoRuntime false`; pré-baixe com `neuroncode runtime install`.
+- **Menos RAM em PCs de 4 GB e 8 GB** (plano por faixa de RAM): contexto menor (3072 / 6144), poucas threads, modelo descarregado da RAM após 30 s / 2 min parado, KV cache quantizado (q8_0), lote de prompt menor, um modelo carregado por vez, reserva automática de 35% / 45% da RAM (`maxModelRamPercent` agora é `auto` por padrão). Veja `neuroncode hardware` e `neuroncode runtime`.
+- **Skills, plugins e MCP personalizados**: 13 skills embutidas (e as suas em `Documentos/NeuronCode/Skills`), 5 plugins (dev, reversa, ml, produtividade, leve; e os seus em `.../Plugins`) e 9 presets de MCP (`neuroncode mcp presets` / `add-preset`). Comandos: `neuroncode skills|plugins`, `/skill`, `/plugins`, `--skill`.
+- **Artifacts por tipo de tarefa**: `/tarefa`, `neuroncode artifacts` e `--task` criam arquivos Markdown em `artefatos/<data>-<título>/` que o agente mantém atualizados: básica, programação, depuração, longa, engenharia reversa completa, análise, LLM e ML, documentação e segurança.
+- `neuroncode ollama [status|start]` passa a existir (Ollama é opcional).
 - Interface TUI com fundo preto, logo azul ampliado, constelações, estrelas cadentes e pontos em estilo de neurônios/cometas; créditos do desenvolvedor exibidos sob o logo.
 - Novo comando `/language` para escolher o idioma das respostas do agente; português brasileiro é o padrão, com suporte a inglês, espanhol, francês, alemão, italiano, japonês e chinês simplificado.
 - Licença MIT documentada no arquivo `LICENSE`.

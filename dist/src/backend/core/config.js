@@ -21,7 +21,7 @@ export const DEFAULTS = {
     dailyTokenLimit: 0,
     instructions: "",
     contextTokens: 0, // 0 = automático pelo perfil de hardware
-    maxModelRamPercent: 60,
+    maxModelRamPercent: 0, // 0 = automático: o plano de memória da faixa de RAM decide (35% em 4 GB, 45% em 8 GB...)
     ollamaThreads: 0,
     profile: "auto",
     theme: "neon",
@@ -31,6 +31,8 @@ export const DEFAULTS = {
     personality: "tecnico",
     tone: "direto",
     language: "pt-BR",
+    autoRuntime: true,
+    localModel: "",
     systemPrompt: "You are Neuron Code, a local coding agent. Be precise and honest about what you did and did not verify.",
 };
 export const PERSONALITIES = ["profissional", "tecnico", "criativo", "analitico", "objetivo", "didatico", "academico"];
@@ -88,10 +90,21 @@ export function setConfigValue(cfg, key, value) {
             return { ...cfg, contextTokens: n };
         }
         case "maxModelRamPercent": {
-            const n = Number(value);
-            if (!Number.isInteger(n) || n < 30 || n > 80)
-                throw new Error("maxModelRamPercent deve ser um inteiro entre 30 e 80");
+            const n = value === "auto" ? 0 : Number(value);
+            if (!Number.isInteger(n) || (n !== 0 && (n < 30 || n > 80)))
+                throw new Error("maxModelRamPercent deve ser auto (0) ou um inteiro entre 30 e 80");
             return { ...cfg, maxModelRamPercent: n };
+        }
+        case "autoRuntime": {
+            const v = value.toLowerCase();
+            if (!["true", "false", "on", "off", "1", "0", "sim", "nao", "não"].includes(v))
+                throw new Error("autoRuntime deve ser true ou false");
+            return { ...cfg, autoRuntime: ["true", "on", "1", "sim"].includes(v) };
+        }
+        case "localModel": {
+            if (value !== "" && value !== "auto" && !["qwen3-0.6b", "qwen3-1.7b", "qwen3-4b", "qwen3-8b"].includes(value))
+                throw new Error("localModel deve ser auto, qwen3-0.6b, qwen3-1.7b, qwen3-4b ou qwen3-8b");
+            return { ...cfg, localModel: value === "auto" ? "" : value };
         }
         case "ollamaThreads": {
             const n = Number(value);

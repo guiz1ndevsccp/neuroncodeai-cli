@@ -9,6 +9,8 @@ import { loadTools } from "../../backend/storage/CustomTools.js";
 import { NEURON_MD } from "../../backend/storage/Projects.js";
 import { APPROVAL_MODES, type ApprovalMode } from "../components/ApprovalPrompt.js";
 import { THEMES, themeNames } from "../terminal/Branding.js";
+import { findTaskType } from "../../backend/extensions/Tasks.js";
+import { pluginsText, skillsText, taskTypesText, tasksListText } from "../../backend/extensions/Views.js";
 import type { Session } from "./Session.js";
 
 export interface SlashIO { print(s: string): void; setTheme(name: string): void; about(): string }
@@ -39,6 +41,25 @@ export const COMMANDS: SlashCmd[] = [
     for (const r of reg.list().filter((x) => x.runtime === "openai-compat")) rows.push(`${r.id === s.modelId ? "*" : " "} ${r.id}  (openai-compat ${r.host})`);
     io.print(rows.join("\n") + "\nTroque com: /model <nome>");
   } },
+  { name: "tarefa", aliases: ["task", "artefatos"], args: "[tipo título | lista | continuar <pasta> | encerrar]", desc: "inicia uma tarefa com artifacts (programação, longa, engenharia reversa, análise, LLM/ML...)", run: async (s, a, io) => {
+    const [first = "", ...restWords] = a.split(/\s+/).filter(Boolean);
+    const rest = restWords.join(" ");
+    if (!first) { io.print(`${s.task ? `Tarefa atual: ${s.task.title} (${s.task.typeId}) em ${s.task.dir}/\n\n` : ""}${taskTypesText()}`); return; }
+    if (["lista", "list", "ls"].includes(first)) { io.print(tasksListText(s.listTasks(), s.task)); return; }
+    if (["encerrar", "fim", "end", "off"].includes(first)) { s.endTask(); io.print("Tarefa encerrada (os arquivos em artefatos/ continuam no projeto)."); return; }
+    if (["continuar", "retomar", "resume"].includes(first)) { const t = s.continueTask(rest); io.print(`Retomando "${t.title}" (${t.typeId}). O agente vai ler os artefatos em ${t.dir}/ e seguir de onde parou.`); return; }
+    if (!findTaskType(first)) { io.print(`tipo desconhecido: ${first}\n\n${taskTypesText()}`); return; }
+    const r = s.beginTask(first, rest);
+    io.print(`Tarefa "${r.task.title}" iniciada (${findTaskType(first)!.name}).${r.created.length ? `\nArtefatos criados:\n${r.created.map((f) => `  ${f}`).join("\n")}` : ""}${r.existing.length ? `\nJá existiam (mantidos):\n${r.existing.map((f) => `  ${f}`).join("\n")}` : ""}\nAgora descreva o que precisa; o agente preenche e atualiza os artefatos.`);
+  } },
+  { name: "skill", aliases: ["skills"], args: "[use <id> | off <id> | list]", desc: "lista skills ou ativa uma nesta sessão (instruções de método carregadas no prompt)", run: async (s, a, io) => {
+    const [cmd = "", id = ""] = a.split(/\s+/);
+    if (!cmd || cmd === "list") { io.print(skillsText(s.sessionSkills)); return; }
+    if (cmd === "use" && id) { io.print(`Skill "${s.useSkill(id)}" ativa nesta sessão.`); return; }
+    if ((cmd === "off" || cmd === "drop") && id) { s.dropSkill(id); io.print("Skill desativada nesta sessão."); return; }
+    io.print("uso: /skill [list | use <id> | off <id>]");
+  } },
+  { name: "plugins", aliases: ["plugin"], desc: "mostra os plugins ligados (gerencie com: neuroncode plugins enable|disable <id>)", run: async (s, _a, io) => { io.print(pluginsText(s.profile.name === "lite")); } },
   { name: "agent", args: "[id|auto]", desc: "lista ou troca o agente (build, plan, coding, debug, file, research)", run: async (s, a, io) => {
     if (a) { s.setAgent(a); io.print(`Agente: ${a}`); return; }
     io.print(["auto", ...Object.keys(AGENTS)].map((k) => `${k === s.agentMode ? "*" : " "} ${k}`).join("\n"));

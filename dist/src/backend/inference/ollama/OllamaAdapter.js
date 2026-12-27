@@ -1,3 +1,4 @@
+import { currentMemoryPlan } from "../../core/MemoryPlan.js";
 export async function listOllamaModels(host, timeoutMs = 3000) {
     const res = await fetch(`${host}/api/tags`, { signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok)
@@ -61,7 +62,7 @@ export class OllamaAdapter {
         }
     }
     async load() {
-        await this.post("/api/generate", { model: this.id, keep_alive: "5m" });
+        await this.post("/api/generate", { model: this.id, keep_alive: currentMemoryPlan().keepAlive });
     }
     async unload() {
         await this.post("/api/generate", { model: this.id, keep_alive: 0 });
@@ -73,6 +74,7 @@ export class OllamaAdapter {
         return out;
     }
     async *stream(messages, opts = {}) {
+        const plan = currentMemoryPlan();
         this.controller = new AbortController();
         const signals = [this.controller.signal, ...(opts.signal ? [opts.signal] : [])];
         const res = await fetch(`${this.host}/api/chat`, {
@@ -83,11 +85,14 @@ export class OllamaAdapter {
                 model: this.id,
                 messages: messages.map((m) => ({ role: m.role, content: m.content, ...(m.images?.length && { images: m.images }) })),
                 stream: true,
+                // RAM: o modelo sai da memória logo depois do uso (30s em PCs de 4 GB, 2 min em 8 GB) e o lote de prompt é menor
+                keep_alive: plan.keepAlive,
                 options: {
+                    num_batch: plan.numBatch,
                     ...(opts.temperature !== undefined && { temperature: opts.temperature }),
                     ...(opts.maxTokens !== undefined && { num_predict: opts.maxTokens }),
                     ...(opts.contextTokens !== undefined && { num_ctx: opts.contextTokens }),
-                    ...(opts.numThreads !== undefined && opts.numThreads > 0 && { num_thread: opts.numThreads }),
+                    ...((opts.numThreads ?? 0) > 0 ? { num_thread: opts.numThreads } : plan.numThread > 0 ? { num_thread: plan.numThread } : {}),
                 },
             }),
         });

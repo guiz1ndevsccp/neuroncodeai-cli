@@ -2,6 +2,7 @@ import { freemem, totalmem } from "node:os";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { configDir } from "../../backend/storage/Paths.js";
+import { effectiveRamPercent } from "../../backend/core/MemoryPlan.js";
 import { loadConfig, saveConfig } from "../../backend/core/config.js";
 import { deleteOllamaModel, listOllamaModels, pullOllamaModel } from "../../backend/inference/ollama/OllamaAdapter.js";
 import { createAdapter } from "../../backend/inference/AdapterFactory.js";
@@ -180,7 +181,7 @@ export async function modelsCommand(args: ParsedArgs): Promise<number> {
     const ramFlag = flagString(args, "ram");
     const ram = ramFlag ? Number(ramFlag) * 1024 ** 3 : detectRam();
     if (!Number.isFinite(ram) || ram <= 0) { console.error("--ram deve ser um número em GB"); return 2; }
-    const { comfortable, tight } = recommend(loadCatalog(undefined, join(configDir(), "catalog-usuario.json"), "all"), ram, cfg.maxModelRamPercent);
+    const { comfortable, tight } = recommend(loadCatalog(undefined, join(configDir(), "catalog-usuario.json"), "all"), ram, effectiveRamPercent(cfg.maxModelRamPercent, ram));
     const gbRam = (ram / 1024 ** 3).toFixed(1);
     const line = (m: { id: string; paramsTotalB: number | null; ollamaTag: string | null; reasoning?: string; category: string[] }): string => `  ${m.id.padEnd(34)} ${String(m.paramsTotalB).padStart(5)}B  ${m.category.slice(0, 3).join("/")}${m.reasoning && m.reasoning !== "none" ? "  [raciocínio]" : ""}\n      ${m.ollamaTag ? `neuroncode models install ${m.ollamaTag} --yes` : "sem tag Ollama: baixe o GGUF (neuroncode models search) e use neuroncode llama serve"}`;
     console.log(`Máquina: ${gbRam} GB de RAM (perfil ${detectRam() === ram ? "automático" : "simulado"}). Estimativa com pesos em Q4; sem GPU considerada.\n`);

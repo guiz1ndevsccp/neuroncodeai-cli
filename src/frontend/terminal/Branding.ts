@@ -89,6 +89,23 @@ export const CODE_ROWS = word("CODE");
 
 export const toAscii = (s: string): string => s.replace(/█/g, "#").replace(/[╗╔╝╚]/g, "+").replace(/║/g, "|").replace(/═/g, "=").replace(/[┃│]/g, "|").replace(/❯/g, ">").replace(/[·•]/g, "-").replace(/→/g, "->").replace(/◆/g, "*");
 
+const FESTIVE: RGB[] = [[255, 215, 0], [255, 80, 120], [120, 90, 255], [0, 220, 255]];
+const YEAR = [
+  "██████╗  ██████╗ ██████╗ ███████╗",
+  "╚════██╗██╔═████╗╚════██╗╚════██║",
+  " █████╔╝██║██╔██║ █████╔╝    ██╔╝",
+  "██╔═══╝ ████╔╝██║██╔═══╝    ██╔╝ ",
+  "███████╗╚██████╔╝███████╗   ██║  ",
+  "╚══════╝ ╚═════╝ ╚══════╝   ╚═╝  ",
+];
+/** Tema de Ano Novo: fogos, "2027" grande e subtítulo. */
+export function renderNewYear(o: LogoOpts): string[] {
+  const sky = ["    .  *  .        \\ | /         .  *", "  -- ✦ --    ·    -- ✺ --    ·    -- ✦ --", "    '  *  '        / | \\         '  *"];
+  const rows = [...sky, ...(o.columns >= 40 ? YEAR : ["✦ 2 0 2 7 ✦"]), "", "✨ FELIZ 2027 · NOVO ANO, NOVO CÓDIGO ✨"];
+  const painted = gradientLines(rows, FESTIVE, o.level).map((l) => `  ${l}`);
+  return o.ascii ? painted.map((l) => toAscii(l).replace(/[✦✺✨]/g, "*")) : painted;
+}
+
 export interface LogoOpts { columns: number; theme: string; level: ColorLevel; ascii?: boolean }
 
 /** ≥ 92 colunas: uma linha de 6 rows; 58–91: NEURON sobre CODE; < 58: wordmark compacto. */
@@ -110,7 +127,7 @@ export function renderBanner(info: BannerInfo, o: LogoOpts): string {
   const th = THEMES[o.theme] ?? THEMES["neon"]!;
   const a = (s: string): string => (o.level === 0 ? s : `${fg(o.level, th.accent)}${s}${RESET}`);
   const grad = (s: string): string => gradientLines([s], th.stops, o.level)[0]!;
-  const lines: string[] = ["", ...renderLogo(o), ""];
+  const lines: string[] = ["", ...renderNewYear(o), "", ...renderLogo(o), ""];
   lines.push(`  ${dim(o.level, "Desenvolvido por")} ${grad(`@${CREATOR}`)}`);
   lines.push(`  ${grad(`v${info.version}`)} ${dim(o.level, "·")} ${bold(o.level, "agente de IA local multimodelo")}`);
   lines.push(dim(o.level, `  ${info.remote ? "inferência remota" : "100% local"} · perfil ${info.profile} · aprovação ${info.approval} · tema ${info.theme}`));

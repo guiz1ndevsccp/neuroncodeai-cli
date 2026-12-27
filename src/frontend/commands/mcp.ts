@@ -1,4 +1,6 @@
 import { McpManager } from "../../backend/mcp/McpManager.js";
+import { findPreset, installPreset } from "../../backend/extensions/McpPresets.js";
+import { presetsText } from "../../backend/extensions/Views.js";
 import { flagString, type ParsedArgs } from "../args.js";
 
 export async function mcpCommand(args: ParsedArgs): Promise<number> {
@@ -18,6 +20,15 @@ export async function mcpCommand(args: ParsedArgs): Promise<number> {
         const headers = flagString(args, "header")?.split(":");
         m.add(name!, { ...(flagString(args, "command") && { command: flagString(args, "command")! }), ...(flagString(args, "url") && { url: flagString(args, "url")! }), ...(headers && headers.length >= 2 && { headers: { [headers[0]!.trim()]: headers.slice(1).join(":").trim() } }) });
         console.log(`Servidor "${name}" adicionado (nenhuma ferramenta autorizada ainda).`);
+        return 0;
+      }
+      case "presets": console.log(presetsText()); return 0;
+      case "add-preset": {
+        if (!need(" [--allow-read]")) return 2;
+        const p = findPreset(name!);
+        if (!p) { console.error(`preset desconhecido: ${name}\n\n${presetsText()}`); return 2; }
+        const r = installPreset(m, p, process.cwd(), { allowReadOnly: args.flags.has("allow-read") });
+        console.log(r.added ? `Servidor "${p.id}" cadastrado: ${r.note}.` : `"${p.id}": ${r.note}.`);
         return 0;
       }
       case "remove": if (!need("")) return 2; console.log(m.remove(name!) ? "Removido." : "Não existe."); return 0;
@@ -46,7 +57,7 @@ export async function mcpCommand(args: ParsedArgs): Promise<number> {
         console.log(r.text);
         return r.isError ? 1 : 0;
       }
-      default: console.error(`subcomando desconhecido: mcp ${sub} (list add remove enable disable allow deny tools resources read call)`); return 2;
+      default: console.error(`subcomando desconhecido: mcp ${sub} (list presets add-preset add remove enable disable allow deny tools resources read call)`); return 2;
     }
   } catch (e) { console.error(`erro: ${(e as Error).message}`); return 1; }
   finally { await m.closeAll(); }

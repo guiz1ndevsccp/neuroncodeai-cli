@@ -1,4 +1,6 @@
 import { McpManager } from "../../backend/mcp/McpManager.js";
+import { findPreset, installPreset } from "../../backend/extensions/McpPresets.js";
+import { presetsText } from "../../backend/extensions/Views.js";
 import { flagString } from "../args.js";
 export async function mcpCommand(args) {
     const [, sub = "list", name, ...rest] = args.positionals;
@@ -25,6 +27,21 @@ export async function mcpCommand(args) {
                 const headers = flagString(args, "header")?.split(":");
                 m.add(name, { ...(flagString(args, "command") && { command: flagString(args, "command") }), ...(flagString(args, "url") && { url: flagString(args, "url") }), ...(headers && headers.length >= 2 && { headers: { [headers[0].trim()]: headers.slice(1).join(":").trim() } }) });
                 console.log(`Servidor "${name}" adicionado (nenhuma ferramenta autorizada ainda).`);
+                return 0;
+            }
+            case "presets":
+                console.log(presetsText());
+                return 0;
+            case "add-preset": {
+                if (!need(" [--allow-read]"))
+                    return 2;
+                const p = findPreset(name);
+                if (!p) {
+                    console.error(`preset desconhecido: ${name}\n\n${presetsText()}`);
+                    return 2;
+                }
+                const r = installPreset(m, p, process.cwd(), { allowReadOnly: args.flags.has("allow-read") });
+                console.log(r.added ? `Servidor "${p.id}" cadastrado: ${r.note}.` : `"${p.id}": ${r.note}.`);
                 return 0;
             }
             case "remove":
@@ -83,7 +100,7 @@ export async function mcpCommand(args) {
                 return r.isError ? 1 : 0;
             }
             default:
-                console.error(`subcomando desconhecido: mcp ${sub} (list add remove enable disable allow deny tools resources read call)`);
+                console.error(`subcomando desconhecido: mcp ${sub} (list presets add-preset add remove enable disable allow deny tools resources read call)`);
                 return 2;
         }
     }

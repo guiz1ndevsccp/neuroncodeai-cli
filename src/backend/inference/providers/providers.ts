@@ -15,6 +15,9 @@ export interface AIProvider {
 }
 
 export const AI_PROVIDERS: AIProvider[] = [
+  { id: "opencode", name: "OpenCode Zen", baseUrl: "https://opencode.ai/zen/v1", apiKeyEnv: "OPENCODE_API_KEY", modelsEndpoint: "/models", chatEndpoint: "/chat/completions", description: "Gateway de modelos do OpenCode", website: "https://opencode.ai", supportsStreaming: true, supportsTools: true, supportsVision: false, defaultModels: [] },
+  { id: "freeapi", name: "FreeAPI", baseUrl: "", apiKeyEnv: "FREEAPI_API_KEY", modelsEndpoint: "/models", chatEndpoint: "/chat/completions", description: "Endpoint compatível com OpenAI; informe --url", website: "", supportsStreaming: true, supportsTools: true, supportsVision: false, defaultModels: [] },
+  { id: "custom", name: "Personalizado", baseUrl: "", apiKeyEnv: "CUSTOM_API_KEY", modelsEndpoint: "/models", chatEndpoint: "/chat/completions", description: "Qualquer endpoint compatível com OpenAI; informe --url", website: "", supportsStreaming: true, supportsTools: true, supportsVision: false, defaultModels: [] },
   {
     id: "openrouter",
     name: "OpenRouter",
@@ -617,7 +620,11 @@ export const AI_PROVIDERS: AIProvider[] = [
   }
 ];
 
-export function getProvider(id: string): AIProvider | undefined {
+export const PROVIDER_ALIASES: Record<string, string> = { grok: "xai", gemini: "google", claude: "anthropic" };
+export const canonicalProvider = (id: string): string => PROVIDER_ALIASES[id.toLowerCase()] ?? id.toLowerCase();
+
+export function getProvider(raw: string): AIProvider | undefined {
+  const id = canonicalProvider(raw);
   return AI_PROVIDERS.find(p => p.id === id);
 }
 

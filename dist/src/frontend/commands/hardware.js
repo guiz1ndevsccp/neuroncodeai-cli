@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { DEFAULTS, loadConfig, saveConfig, configPath, setConfigValue } from "../../backend/core/config.js";
 import { estimateQ4Bytes, loadCatalog, recommend } from "../../backend/inference/runtime-manager/Catalog.js";
 import { currentProfile } from "../../backend/core/HardwareProfile.js";
+import { effectiveRamPercent, memoryPlanFor } from "../../backend/core/MemoryPlan.js";
 const GiB = 1024 ** 3;
 const gb = (bytes) => `${(bytes / GiB).toFixed(1)} GB`;
 function gpuName() {
@@ -20,7 +21,7 @@ export function hardwareCommand(args) {
     const cfg = loadConfig();
     if (sub === "set") {
         if (!key || value === undefined) {
-            console.error("uso: neuroncode hardware set ram-percent <30..80> | threads <auto|1..256> | context <auto|512..nativo>");
+            console.error("uso: neuroncode hardware set ram-percent <auto|30..80> | threads <auto|1..256> | context <auto|512..nativo>");
             return 2;
         }
         const k = key === "ram-percent" ? "maxModelRamPercent" : key === "threads" ? "ollamaThreads" : key === "context" ? "contextTokens" : "";
@@ -50,10 +51,13 @@ export function hardwareCommand(args) {
     const cpu = cpus();
     const profile = currentProfile(cfg.profile);
     const ram = totalmem();
-    const budget = ram * cfg.maxModelRamPercent / 100;
+    const plan = memoryPlanFor(ram);
+    const ramPct = effectiveRamPercent(cfg.maxModelRamPercent, ram);
+    const budget = ram * ramPct / 100;
     console.log(`Sistema:       ${platform()} ${release()} (${arch()})`);
     console.log(`CPU:           ${cpu[0]?.model ?? "desconhecido"} | ${cpu.length} processador(es) lógico(s)`);
-    console.log(`RAM:           ${gb(ram)} total | ${gb(freemem())} livre | reserva do modelo configurada: ${cfg.maxModelRamPercent}% (${gb(budget)})`);
+    console.log(`RAM:           ${gb(ram)} total | ${gb(freemem())} livre | reserva do modelo: ${ramPct}% (${gb(budget)}) ${cfg.maxModelRamPercent === 0 || cfg.maxModelRamPercent === 60 ? "automático" : "fixada por você"}`);
+    console.log(`Plano de RAM:  faixa ${plan.label} | contexto ${plan.contextTokens} | ${plan.numThread || "auto"} thread(s) | modelo descarregado após ${plan.keepAlive} parado | KV cache ${plan.kvCache} | modelo local embutido ${plan.localModel}`);
     try {
         const d = statfsSync(process.cwd());
         console.log(`Disco livre:   ${gb(Number(d.bavail) * Number(d.bsize))} no diretório atual`);
@@ -66,7 +70,7 @@ export function hardwareCommand(args) {
     console.log(`Config salva:  ${configPath()}`);
     console.log("Estimativa:    Q4 ≈ 0,56 byte/parâmetro; margem adicional 15% + 0,5 GB para runtime/KV. É uma aproximação, não uma reserva real de RAM.");
     const all = loadCatalog(undefined, undefined, "all");
-    const { comfortable, tight } = recommend(all, ram, cfg.maxModelRamPercent);
+    const { comfortable, tight } = recommend(all, ram, ramPct);
     const show = (label, list) => {
         console.log(`\n${label} (${list.length}):`);
         if (!list.length) {

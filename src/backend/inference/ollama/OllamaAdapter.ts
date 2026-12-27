@@ -1,3 +1,4 @@
+import { currentMemoryPlan } from "../../core/MemoryPlan.js";
 import type {
   ChatMessage, GenerateOptions, MemoryRequirements, ModelAdapter, ModelCapabilities, StreamChunk,
 } from "../ModelAdapter.js";
@@ -83,7 +84,7 @@ export class OllamaAdapter implements ModelAdapter {
   }
 
   async load(): Promise<void> {
-    await this.post("/api/generate", { model: this.id, keep_alive: "5m" });
+    await this.post("/api/generate", { model: this.id, keep_alive: currentMemoryPlan().keepAlive });
   }
 
   async unload(): Promise<void> {
@@ -97,6 +98,7 @@ export class OllamaAdapter implements ModelAdapter {
   }
 
   async *stream(messages: ChatMessage[], opts: GenerateOptions = {}): AsyncGenerator<StreamChunk> {
+    const plan = currentMemoryPlan();
     this.controller = new AbortController();
     const signals = [this.controller.signal, ...(opts.signal ? [opts.signal] : [])];
     const res = await fetch(`${this.host}/api/chat`, {
@@ -107,11 +109,14 @@ export class OllamaAdapter implements ModelAdapter {
         model: this.id,
         messages: messages.map((m) => ({ role: m.role, content: m.content, ...(m.images?.length && { images: m.images }) })),
         stream: true,
+        // RAM: o modelo sai da memória logo depois do uso (30s em PCs de 4 GB, 2 min em 8 GB) e o lote de prompt é menor
+        keep_alive: plan.keepAlive,
         options: {
+          num_batch: plan.numBatch,
           ...(opts.temperature !== undefined && { temperature: opts.temperature }),
           ...(opts.maxTokens !== undefined && { num_predict: opts.maxTokens }),
           ...(opts.contextTokens !== undefined && { num_ctx: opts.contextTokens }),
-          ...(opts.numThreads !== undefined && opts.numThreads > 0 && { num_thread: opts.numThreads }),
+          ...((opts.numThreads ?? 0) > 0 ? { num_thread: opts.numThreads } : plan.numThread > 0 ? { num_thread: plan.numThread } : {}),
         },
       }),
     });
