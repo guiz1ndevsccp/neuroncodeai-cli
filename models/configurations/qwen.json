@@ -1,0 +1,1 @@
+{ "family": "qwen", "vendor": "Alibaba Qwen", "match": "^qwen", "reasoning": "think-tags", "note": "Modelos de raciocínio podem emitir <think>...</think>; o CLI remove esse bloco da resposta e das chamadas de ferramenta." }

@@ -1,0 +1,487 @@
+{
+  "_note": "Metadados de REFERÊNCIA. Campos null = desconhecido. Valide com `neuron models catalog verify` (confere parâmetros, contexto e licença no Hugging Face) e com `neuron models info` após instalar (o runtime é a fonte da verdade). contextKind: native = suportado pelo modelo; extended = exige técnica de extensão (YaRN/DCA/fine-tuning) fora do contexto nativo; contextExtended deve ser confirmado no model card (o verify procura essa menção). ollamaTag é uma sugestão: confirme com `ollama show`.",
+  "models": [
+    {
+      "id": "gpt-oss-20b",
+      "family": "openai",
+      "vendor": "OpenAI",
+      "category": [
+        "reasoning",
+        "agentic",
+        "coding"
+      ],
+      "paramsTotalB": 21,
+      "license": "Apache-2.0",
+      "nativeContext": 131072,
+      "hfRepo": "openai/gpt-oss-20b",
+      "ollamaTag": "gpt-oss:20b",
+      "contextKind": "native"
+    },
+    {
+      "id": "gpt-oss-120b",
+      "family": "openai",
+      "vendor": "OpenAI",
+      "category": [
+        "reasoning",
+        "agentic",
+        "coding"
+      ],
+      "paramsTotalB": 117,
+      "license": "Apache-2.0",
+      "nativeContext": 131072,
+      "hfRepo": "openai/gpt-oss-120b",
+      "ollamaTag": "gpt-oss:120b",
+      "contextKind": "native"
+    },
+    {
+      "id": "qwen3-32b",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "general",
+        "reasoning",
+        "multilingual"
+      ],
+      "paramsTotalB": 32.8,
+      "license": "Apache-2.0",
+      "nativeContext": 32768,
+      "hfRepo": "Qwen/Qwen3-32B",
+      "ollamaTag": "qwen3:32b",
+      "note": "131072 apenas com YaRN, fora do contexto nativo",
+      "contextKind": "native"
+    },
+    {
+      "id": "qwen2.5-14b-instruct-1m",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "general",
+        "document-analysis"
+      ],
+      "paramsTotalB": 14.7,
+      "license": "Apache-2.0",
+      "nativeContext": 1010000,
+      "hfRepo": "Qwen/Qwen2.5-14B-Instruct-1M",
+      "ollamaTag": null,
+      "note": "contexto de 1M exige muita memória e runtime com suporte; confirme no seu runtime",
+      "contextKind": "native"
+    },
+    {
+      "id": "llama-3.1-nemotron-70b-instruct",
+      "family": "nvidia",
+      "vendor": "NVIDIA",
+      "category": [
+        "general",
+        "reasoning"
+      ],
+      "paramsTotalB": 70,
+      "license": "Llama 3.1 Community License",
+      "nativeContext": 131072,
+      "hfRepo": "nvidia/Llama-3.1-Nemotron-70B-Instruct-HF",
+      "ollamaTag": "nemotron:70b",
+      "contextKind": "native"
+    },
+    {
+      "id": "llama-4-scout-17b-16e-instruct",
+      "family": "meta",
+      "vendor": "Meta",
+      "category": [
+        "general",
+        "multilingual",
+        "document-analysis",
+        "agentic"
+      ],
+      "paramsTotalB": 109,
+      "activeParamsB": 17,
+      "license": "Llama 4 Community License",
+      "nativeContext": 10485760,
+      "contextKind": "native",
+      "hfRepo": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "ollamaTag": "llama4:scout",
+      "reasoning": "none",
+      "note": "repositório com acesso restrito (defina HF_TOKEN para verificar)"
+    },
+    {
+      "id": "llama-4-maverick-17b-128e-instruct",
+      "family": "meta",
+      "vendor": "Meta",
+      "category": [
+        "general",
+        "multilingual",
+        "coding",
+        "agentic"
+      ],
+      "paramsTotalB": 400,
+      "activeParamsB": 17,
+      "license": "Llama 4 Community License",
+      "nativeContext": 1048576,
+      "contextKind": "native",
+      "hfRepo": "meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+      "ollamaTag": "llama4:maverick",
+      "reasoning": "none",
+      "note": "repositório com acesso restrito (defina HF_TOKEN para verificar)"
+    },
+    {
+      "id": "minimax-m1-80k",
+      "family": "minimax",
+      "vendor": "MiniMax",
+      "category": [
+        "reasoning",
+        "agentic",
+        "mathematics",
+        "coding"
+      ],
+      "paramsTotalB": 456,
+      "activeParamsB": 45.9,
+      "license": "Apache-2.0",
+      "nativeContext": 1000000,
+      "contextKind": "native",
+      "hfRepo": "MiniMaxAI/MiniMax-M1-80k",
+      "ollamaTag": null,
+      "reasoning": "dedicated",
+      "note": "orçamento de raciocínio de 80k tokens"
+    },
+    {
+      "id": "minimax-m1-40k",
+      "family": "minimax",
+      "vendor": "MiniMax",
+      "category": [
+        "reasoning",
+        "agentic",
+        "mathematics",
+        "coding"
+      ],
+      "paramsTotalB": 456,
+      "activeParamsB": 45.9,
+      "license": "Apache-2.0",
+      "nativeContext": 1000000,
+      "contextKind": "native",
+      "hfRepo": "MiniMaxAI/MiniMax-M1-40k",
+      "ollamaTag": null,
+      "reasoning": "dedicated",
+      "note": "orçamento de raciocínio de 40k tokens"
+    },
+    {
+      "id": "minimax-text-01",
+      "family": "minimax",
+      "vendor": "MiniMax",
+      "category": [
+        "general",
+        "document-analysis",
+        "multilingual"
+      ],
+      "paramsTotalB": 456,
+      "activeParamsB": 45.9,
+      "license": null,
+      "nativeContext": 4000000,
+      "contextKind": "native",
+      "hfRepo": "MiniMaxAI/MiniMax-Text-01",
+      "ollamaTag": null,
+      "reasoning": "none",
+      "note": "4M tokens na inferência segundo o autor; confirme no model card"
+    },
+    {
+      "id": "llama-3-70b-instruct-gradient-1048k",
+      "family": "gradient",
+      "vendor": "Gradient (sobre Meta Llama 3)",
+      "category": [
+        "general",
+        "document-analysis"
+      ],
+      "paramsTotalB": 70.6,
+      "activeParamsB": null,
+      "license": null,
+      "nativeContext": 1048576,
+      "contextKind": "extended-finetune",
+      "hfRepo": "gradientai/Llama-3-70B-Instruct-Gradient-1048k",
+      "ollamaTag": null,
+      "reasoning": "none",
+      "note": "Llama 3 de 8k estendido a ~1M por fine-tuning; licença herda a do Llama 3 (confirme no repositório)"
+    },
+    {
+      "id": "qwen3-235b-a22b-instruct-2507",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "general",
+        "multilingual",
+        "agentic",
+        "reasoning"
+      ],
+      "paramsTotalB": 235,
+      "activeParamsB": 22,
+      "license": "Apache-2.0",
+      "nativeContext": 262144,
+      "contextKind": "extended",
+      "hfRepo": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "ollamaTag": null,
+      "reasoning": "none",
+      "contextExtended": 1000000,
+      "note": "Qwen3 foi treinado com 262144 tokens; 1M exige YaRN/DCA conforme o model card (configuração e muita memória)."
+    },
+    {
+      "id": "qwen3-235b-a22b-thinking-2507",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "reasoning",
+        "mathematics",
+        "coding",
+        "agentic"
+      ],
+      "paramsTotalB": 235,
+      "activeParamsB": 22,
+      "license": "Apache-2.0",
+      "nativeContext": 262144,
+      "contextKind": "extended",
+      "hfRepo": "Qwen/Qwen3-235B-A22B-Thinking-2507",
+      "ollamaTag": null,
+      "reasoning": "dedicated",
+      "contextExtended": 1000000,
+      "note": "Qwen3 foi treinado com 262144 tokens; 1M exige YaRN/DCA conforme o model card (configuração e muita memória)."
+    },
+    {
+      "id": "qwen3-coder-480b-a35b-instruct",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "coding",
+        "agentic"
+      ],
+      "paramsTotalB": 480,
+      "activeParamsB": 35,
+      "license": "Apache-2.0",
+      "nativeContext": 262144,
+      "contextKind": "extended",
+      "hfRepo": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+      "ollamaTag": "qwen3-coder:480b",
+      "reasoning": "none",
+      "contextExtended": 1000000,
+      "note": "Qwen3 foi treinado com 262144 tokens; 1M exige YaRN/DCA conforme o model card (configuração e muita memória)."
+    },
+    {
+      "id": "qwen3-coder-480b-a35b-instruct-fp8",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "coding",
+        "agentic"
+      ],
+      "paramsTotalB": 480,
+      "activeParamsB": 35,
+      "license": "Apache-2.0",
+      "nativeContext": 262144,
+      "contextKind": "extended",
+      "hfRepo": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8",
+      "ollamaTag": null,
+      "reasoning": "none",
+      "contextExtended": 1000000,
+      "note": "variante FP8 (cerca de metade da memória do BF16). Qwen3 foi treinado com 262144 tokens; 1M exige YaRN/DCA conforme o model card (configuração e muita memória)."
+    },
+    {
+      "id": "qwen3-next-80b-a3b-instruct",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "general",
+        "agentic",
+        "multilingual"
+      ],
+      "paramsTotalB": 80,
+      "activeParamsB": 3,
+      "license": "Apache-2.0",
+      "nativeContext": 262144,
+      "contextKind": "extended",
+      "hfRepo": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+      "ollamaTag": null,
+      "reasoning": "none",
+      "contextExtended": 1000000,
+      "note": "Qwen3 foi treinado com 262144 tokens; 1M exige YaRN/DCA conforme o model card (configuração e muita memória)."
+    },
+    {
+      "id": "qwen3-next-80b-a3b-thinking",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "reasoning",
+        "mathematics",
+        "agentic"
+      ],
+      "paramsTotalB": 80,
+      "activeParamsB": 3,
+      "license": "Apache-2.0",
+      "nativeContext": 262144,
+      "contextKind": "extended",
+      "hfRepo": "Qwen/Qwen3-Next-80B-A3B-Thinking",
+      "ollamaTag": null,
+      "reasoning": "dedicated",
+      "contextExtended": 1000000,
+      "note": "Qwen3 foi treinado com 262144 tokens; 1M exige YaRN/DCA conforme o model card (configuração e muita memória)."
+    },
+    {
+      "id": "qwen3-30b-a3b-instruct-2507",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "general",
+        "multilingual",
+        "agentic"
+      ],
+      "paramsTotalB": 30.5,
+      "activeParamsB": 3.3,
+      "license": "Apache-2.0",
+      "nativeContext": 262144,
+      "contextKind": "extended",
+      "hfRepo": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "ollamaTag": null,
+      "reasoning": "none",
+      "contextExtended": 1000000,
+      "note": "Qwen3 foi treinado com 262144 tokens; 1M exige YaRN/DCA conforme o model card (configuração e muita memória)."
+    },
+    {
+      "id": "qwen3-30b-a3b-thinking-2507",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "reasoning",
+        "mathematics",
+        "agentic"
+      ],
+      "paramsTotalB": 30.5,
+      "activeParamsB": 3.3,
+      "license": "Apache-2.0",
+      "nativeContext": 262144,
+      "contextKind": "extended",
+      "hfRepo": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+      "ollamaTag": null,
+      "reasoning": "dedicated",
+      "contextExtended": 1000000,
+      "note": "Qwen3 foi treinado com 262144 tokens; 1M exige YaRN/DCA conforme o model card (configuração e muita memória)."
+    },
+    {
+      "id": "qwen3-coder-30b-a3b-instruct",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "coding",
+        "agentic"
+      ],
+      "paramsTotalB": 30.5,
+      "activeParamsB": 3.3,
+      "license": "Apache-2.0",
+      "nativeContext": 262144,
+      "contextKind": "extended",
+      "hfRepo": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "ollamaTag": "qwen3-coder:30b",
+      "reasoning": "none",
+      "contextExtended": 1000000,
+      "note": "Qwen3 foi treinado com 262144 tokens; 1M exige YaRN/DCA conforme o model card (configuração e muita memória)."
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "family": "deepseek",
+      "vendor": "DeepSeek",
+      "category": ["reasoning", "agentic", "coding", "document-analysis"],
+      "paramsTotalB": 284,
+      "activeParamsB": 13,
+      "license": "MIT",
+      "nativeContext": 1000000,
+      "contextKind": "native",
+      "hfRepo": "deepseek-ai/DeepSeek-V4-Flash",
+      "ollamaTag": null,
+      "reasoning": "hybrid",
+      "note": "Pesos FP4/FP8 mistos; requer runtime compatível com DeepSeek V4 (vLLM/SGLang)."
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "family": "deepseek",
+      "vendor": "DeepSeek",
+      "category": ["reasoning", "agentic", "coding", "document-analysis"],
+      "paramsTotalB": 1600,
+      "activeParamsB": 49,
+      "license": "MIT",
+      "nativeContext": 1000000,
+      "contextKind": "native",
+      "hfRepo": "deepseek-ai/DeepSeek-V4-Pro",
+      "ollamaTag": null,
+      "reasoning": "hybrid",
+      "note": "Pesos FP4/FP8 mistos; requer runtime compatível com DeepSeek V4 e infraestrutura de datacenter."
+    },
+    {
+      "id": "ernie-5.5-flash-base",
+      "family": "ernie",
+      "vendor": "Baidu",
+      "category": ["general", "reasoning", "coding", "document-analysis"],
+      "paramsTotalB": 280,
+      "activeParamsB": 14,
+      "license": null,
+      "nativeContext": 131072,
+      "contextKind": "extended",
+      "contextExtended": 1048576,
+      "hfRepo": "baidu/ERNIE-5.5-Flash-Base",
+      "ollamaTag": null,
+      "reasoning": "none",
+      "note": "Contexto de treino até 128K; inferência de 1M habilitada na configuração publicada, exige runtime compatível com atenção híbrida."
+    },
+    {
+      "id": "kimi-k3",
+      "family": "kimi",
+      "vendor": "Moonshot AI",
+      "category": ["reasoning", "agentic", "coding", "multilingual", "document-analysis"],
+      "paramsTotalB": 2800,
+      "activeParamsB": 104,
+      "license": null,
+      "nativeContext": 1048576,
+      "contextKind": "native",
+      "hfRepo": "moonshotai/Kimi-K3",
+      "ollamaTag": null,
+      "reasoning": "hybrid",
+      "note": "Pesos MXFP4; arquitetura KDA/Attention Residuals exige runtime compatível (vLLM/SGLang)."
+    },
+    {
+      "id": "mimo-v2.6-pro-rl",
+      "family": "mimo",
+      "vendor": "Xiaomi MiMo",
+      "category": ["reasoning", "agentic", "coding", "multilingual", "document-analysis"],
+      "paramsTotalB": 1020,
+      "activeParamsB": 42,
+      "license": null,
+      "nativeContext": 1000000,
+      "contextKind": "native",
+      "hfRepo": "XiaomiMiMo/MiMo-V2.6-Pro-RL",
+      "ollamaTag": null,
+      "reasoning": "dedicated",
+      "note": "Modelo multimodal; requer runtime compatível com a arquitetura publicada."
+    },
+    {
+      "id": "ling-2.5-1t",
+      "family": "ling",
+      "vendor": "Inclusion AI / Ant Group",
+      "category": ["general", "reasoning", "agentic", "document-analysis"],
+      "paramsTotalB": 1000,
+      "activeParamsB": 63,
+      "license": "MIT",
+      "nativeContext": 1000000,
+      "contextKind": "native",
+      "hfRepo": "inclusionAI/Ling-2.5-1T",
+      "ollamaTag": null,
+      "reasoning": "none",
+      "note": "Atenção linear/híbrida; o cartão recomenda Transformers, vLLM ou SGLang e trust_remote_code."
+    },
+    {
+      "id": "amazon-ergo",
+      "family": "amazon-fmr",
+      "vendor": "Amazon FMR",
+      "category": ["agentic", "coding", "document-analysis"],
+      "paramsTotalB": 1100,
+      "activeParamsB": 55,
+      "license": null,
+      "nativeContext": 1048576,
+      "contextKind": "native",
+      "hfRepo": "Amazon-FMR/Ergo",
+      "ollamaTag": null,
+      "reasoning": "none",
+      "note": "Checkpoint MXFP4 publicado (~626 GB); requer SGLang ou vLLM compatível com Ergo."
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "_note": "Modelos LEVES (≤ ~8B) para máquinas de 4 GB em diante. Mesmas ressalvas do catálogo principal: metadados de referência, valide com `neuron models catalog verify` e `neuron models info`.",
+  "models": [
+    {
+      "id": "qwen3-0.6b",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "general",
+        "multilingual"
+      ],
+      "paramsTotalB": 0.6,
+      "license": "Apache-2.0",
+      "nativeContext": 32768,
+      "contextKind": "native",
+      "hfRepo": "Qwen/Qwen3-0.6B",
+      "ollamaTag": "qwen3:0.6b",
+      "reasoning": "hybrid",
+      "tier": "lite",
+      "note": "modo de raciocínio opcional; ideal para máquinas de 4 GB"
+    },
+    {
+      "id": "qwen3-1.7b",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "general",
+        "multilingual",
+        "agentic"
+      ],
+      "paramsTotalB": 1.7,
+      "license": "Apache-2.0",
+      "nativeContext": 32768,
+      "contextKind": "native",
+      "hfRepo": "Qwen/Qwen3-1.7B",
+      "ollamaTag": "qwen3:1.7b",
+      "reasoning": "hybrid",
+      "tier": "lite"
+    },
+    {
+      "id": "qwen3-4b",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "general",
+        "multilingual",
+        "agentic",
+        "coding"
+      ],
+      "paramsTotalB": 4.0,
+      "license": "Apache-2.0",
+      "nativeContext": 32768,
+      "contextKind": "native",
+      "hfRepo": "Qwen/Qwen3-4B",
+      "ollamaTag": "qwen3:4b",
+      "reasoning": "hybrid",
+      "tier": "lite"
+    },
+    {
+      "id": "qwen3-8b",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "general",
+        "reasoning",
+        "coding",
+        "agentic"
+      ],
+      "paramsTotalB": 8.2,
+      "license": "Apache-2.0",
+      "nativeContext": 32768,
+      "contextKind": "native",
+      "hfRepo": "Qwen/Qwen3-8B",
+      "ollamaTag": "qwen3:8b",
+      "reasoning": "hybrid",
+      "tier": "lite"
+    },
+    {
+      "id": "qwen2.5-coder-1.5b-instruct",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "coding"
+      ],
+      "paramsTotalB": 1.5,
+      "license": "Apache-2.0",
+      "nativeContext": 32768,
+      "contextKind": "native",
+      "hfRepo": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "ollamaTag": "qwen2.5-coder:1.5b",
+      "reasoning": "none",
+      "tier": "lite"
+    },
+    {
+      "id": "qwen2.5-coder-7b-instruct",
+      "family": "qwen",
+      "vendor": "Alibaba Qwen",
+      "category": [
+        "coding",
+        "agentic"
+      ],
+      "paramsTotalB": 7.6,
+      "license": "Apache-2.0",
+      "nativeContext": 32768,
+      "contextKind": "native",
+      "hfRepo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "ollamaTag": "qwen2.5-coder:7b",
+      "reasoning": "none",
+      "tier": "lite"
+    },
+    {
+      "id": "llama-3.2-1b-instruct",
+      "family": "meta",
+      "vendor": "Meta",
+      "category": [
+        "general",
+        "multilingual"
+      ],
+      "paramsTotalB": 1.2,
+      "license": "Llama 3.2 Community License",
+      "nativeContext": 131072,
+      "contextKind": "native",
+      "hfRepo": "meta-llama/Llama-3.2-1B-Instruct",
+      "ollamaTag": "llama3.2:1b",
+      "reasoning": "none",
+      "tier": "lite",
+      "note": "repositório com acesso restrito (HF_TOKEN para verificar)"
+    },
+    {
+      "id": "llama-3.2-3b-instruct",
+      "family": "meta",
+      "vendor": "Meta",
+      "category": [
+        "general",
+        "multilingual",
+        "agentic"
+      ],
+      "paramsTotalB": 3.2,
+      "license": "Llama 3.2 Community License",
+      "nativeContext": 131072,
+      "contextKind": "native",
+      "hfRepo": "meta-llama/Llama-3.2-3B-Instruct",
+      "ollamaTag": "llama3.2:3b",
+      "reasoning": "none",
+      "tier": "lite",
+      "note": "repositório com acesso restrito (HF_TOKEN para verificar)"
+    },
+    {
+      "id": "gemma-3-1b-it",
+      "family": "google",
+      "vendor": "Google",
+      "category": [
+        "general"
+      ],
+      "paramsTotalB": 1.0,
+      "license": "Gemma Terms of Use",
+      "nativeContext": 32768,
+      "contextKind": "native",
+      "hfRepo": "google/gemma-3-1b-it",
+      "ollamaTag": "gemma3:1b",
+      "reasoning": "none",
+      "tier": "lite",
+      "note": "repositório com acesso restrito (HF_TOKEN para verificar)"
+    },
+    {
+      "id": "gemma-3-4b-it",
+      "family": "google",
+      "vendor": "Google",
+      "category": [
+        "general",
+        "multilingual"
+      ],
+      "paramsTotalB": 4.3,
+      "license": "Gemma Terms of Use",
+      "nativeContext": 131072,
+      "contextKind": "native",
+      "hfRepo": "google/gemma-3-4b-it",
+      "ollamaTag": "gemma3:4b",
+      "reasoning": "none",
+      "tier": "lite",
+      "note": "repositório com acesso restrito (HF_TOKEN para verificar); aceita imagens"
+    },
+    {
+      "id": "smollm2-1.7b-instruct",
+      "family": "huggingface",
+      "vendor": "Hugging Face",
+      "category": [
+        "general"
+      ],
+      "paramsTotalB": 1.7,
+      "license": "Apache-2.0",
+      "nativeContext": 8192,
+      "contextKind": "native",
+      "hfRepo": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "ollamaTag": "smollm2:1.7b",
+      "reasoning": "none",
+      "tier": "lite"
+    },
+    {
+      "id": "nemotron-mini-4b-instruct",
+      "family": "nvidia",
+      "vendor": "NVIDIA",
+      "category": [
+        "general",
+        "agentic"
+      ],
+      "paramsTotalB": 4.2,
+      "license": "NVIDIA Open Model License",
+      "nativeContext": 4096,
+      "contextKind": "native",
+      "hfRepo": "nvidia/Nemotron-Mini-4B-Instruct",
+      "ollamaTag": "nemotron-mini",
+      "reasoning": "none",
+      "tier": "lite",
+      "note": "contexto curto (4096)"
+    },
+    {
+      "id": "phi-3.5-mini-instruct",
+      "family": "microsoft",
+      "vendor": "Microsoft",
+      "category": [
+        "general",
+        "reasoning",
+        "coding"
+      ],
+      "paramsTotalB": 3.8,
+      "license": "MIT",
+      "nativeContext": 131072,
+      "contextKind": "native",
+      "hfRepo": "microsoft/Phi-3.5-mini-instruct",
+      "ollamaTag": "phi3.5",
+      "reasoning": "none",
+      "tier": "lite"
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-1.5b",
+      "family": "deepseek",
+      "vendor": "DeepSeek",
+      "category": [
+        "reasoning",
+        "mathematics"
+      ],
+      "paramsTotalB": 1.8,
+      "license": "MIT",
+      "nativeContext": 131072,
+      "contextKind": "native",
+      "hfRepo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "ollamaTag": "deepseek-r1:1.5b",
+      "reasoning": "dedicated",
+      "tier": "lite",
+      "note": "emite <think>…</think>; o CLI remove esse bloco da resposta"
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-7b",
+      "family": "deepseek",
+      "vendor": "DeepSeek",
+      "category": [
+        "reasoning",
+        "mathematics",
+        "coding"
+      ],
+      "paramsTotalB": 7.6,
+      "license": "MIT",
+      "nativeContext": 131072,
+      "contextKind": "native",
+      "hfRepo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+      "ollamaTag": "deepseek-r1:7b",
+      "reasoning": "dedicated",
+      "tier": "lite",
+      "note": "emite <think>…</think>; o CLI remove esse bloco da resposta"
+    }
+  ]
+}

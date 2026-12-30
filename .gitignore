@@ -1,0 +1,6 @@
+node_modules/
+dist/tests/
+docs/
+*.log
+*.tgz
+__pycache__/
